@@ -5,11 +5,11 @@ on:
     branches:
       - main
   schedule:
-    # AMI Daily Automation runs at 06:00 UTC; publish after its data update.
     - cron: "30 6 * * *"
   workflow_dispatch:
 
 permissions:
+  actions: read
   contents: read
   pages: write
   id-token: write
@@ -24,6 +24,7 @@ jobs:
       name: github-pages
       url: ${{ steps.deployment.outputs.page_url }}
     runs-on: ubuntu-latest
+
     steps:
       - name: Checkout existing site from main
         uses: actions/checkout@v4
