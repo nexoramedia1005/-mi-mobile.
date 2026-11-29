@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-11-29T08:34:22.147009+00:00",
+  "generated_at": "2026-11-29T08:37:49.738372+00:00",
   "source": "API.SH Avito Search",
   "location": "Москва, радиус 100 км",
   "searches": [
@@ -35,7 +35,6 @@
         "8509193073",
         "8509196695",
         "8516266726",
-        "8516668270",
         "8527328789",
         "8537033820",
         "8537396654",
@@ -43,22 +42,23 @@
         "8537429819",
         "8537577774",
         "8537753430",
+        "8553900054",
         "8553979178",
         "8554215130",
-        "8554958954",
         "8555346304",
         "8555407161",
         "8555546315",
+        "8555618663",
         "8555630063",
         "8578220333",
+        "8581086778",
+        "8584818163",
         "8585160326",
         "8595066033",
-        "8595287243",
         "8595482855",
         "8608157207",
         "8608294241",
         "8620955101",
-        "8621709601",
         "8638804448",
         "8638841800",
         "8641049226"
@@ -116,7 +116,7 @@
         "8578457455",
         "8579581410",
         "8581254415",
-        "8585033070",
+        "8581596077",
         "8585498668",
         "8595063321",
         "8595512481",
@@ -130,59 +130,58 @@
       "name": "Кроссовки",
       "category": "odezhda_obuv_aksessuary",
       "total_found": 605244,
-      "count_returned": 49,
-      "unique_count": 49,
+      "count_returned": 48,
+      "unique_count": 48,
       "credits_used": 5,
       "ids": [
         "8411901379",
         "8412102790",
+        "8424191265",
         "8428125143",
         "8428256588",
-        "8436100830",
+        "8428393229",
+        "8433941416",
         "8436171514",
+        "8436255630",
         "8443167565",
-        "8462044463",
-        "8462068719",
         "8462782589",
         "8464549281",
-        "8465506938",
+        "8465016599",
+        "8465315077",
         "8465646210",
-        "8486270725",
+        "8477948548",
         "8487382341",
         "8501656299",
-        "8504004384",
         "8504228940",
-        "8505831456",
         "8506330688",
-        "8508889669",
+        "8508862280",
         "8509300370",
+        "8509366812",
+        "8509485146",
         "8509529989",
-        "8516373347",
-        "8527407787",
+        "8516315743",
+        "8516671229",
+        "8527112598",
+        "8527456781",
         "8527503232",
         "8534085362",
-        "8534515271",
-        "8536844726",
-        "8537295776",
-        "8537334604",
-        "8554582478",
-        "8554657292",
+        "8534185682",
+        "8534263102",
+        "8537758626",
         "8554800471",
         "8579094730",
         "8579365370",
-        "8579451816",
+        "8579375655",
         "8579663491",
         "8584898131",
+        "8584965156",
         "8585212421",
+        "8585514490",
         "8585676252",
+        "8594874488",
         "8607879922",
-        "8620952037",
-        "8621028738",
-        "8621065784",
-        "8621608031",
-        "8638871150",
-        "8638880342",
-        "8641427119"
+        "8621051084",
+        "8621608031"
       ]
     },
     {
@@ -190,26 +189,30 @@
       "name": "Зимние куртки",
       "category": "odezhda_obuv_aksessuary",
       "total_found": 327491,
-      "count_returned": 50,
-      "unique_count": 50,
+      "count_returned": 49,
+      "unique_count": 49,
       "credits_used": 5,
       "ids": [
         "8412190238",
         "8412380655",
+        "8412819860",
         "8424780684",
+        "8428197746",
         "8436273691",
         "8436366165",
-        "8436748649",
         "8443575225",
+        "8462229665",
         "8462335351",
         "8462483620",
         "8464493043",
+        "8464842857",
         "8465369653",
         "8477918855",
         "8486081372",
         "8486406042",
+        "8486614838",
         "8486989408",
-        "8487235640",
+        "8487074498",
         "8487531603",
         "8487564550",
         "8501060606",
@@ -218,22 +221,19 @@
         "8504097818",
         "8505921273",
         "8506059290",
-        "8509196712",
-        "8509435950",
+        "8509153569",
+        "8515903782",
         "8534390966",
         "8534437863",
         "8534465916",
         "8537576979",
-        "8553950475",
-        "8555333365",
         "8578245451",
         "8578546340",
-        "8579042184",
         "8579576535",
         "8581047691",
         "8581141061",
         "8581697665",
-        "8585321158",
+        "8585140700",
         "8585776120",
         "8595151360",
         "8595434998",
@@ -241,9 +241,7 @@
         "8621201503",
         "8638820201",
         "8639094247",
-        "8639462257",
-        "8640804629",
-        "8641517707"
+        "8639462257"
       ]
     },
     {
@@ -263,6 +261,7 @@
         "8434278729",
         "8434468414",
         "8434550146",
+        "8435867191",
         "8443412399",
         "8462247098",
         "8462471975",
@@ -302,15 +301,62 @@
         "8585761596",
         "8595084488",
         "8595287669",
-        "8595552191",
         "8608254374",
         "8639462470"
       ]
     }
   ],
   "total_found": 1153862,
-  "count_returned": 249,
+  "count_returned": 247,
   "listings": [
+    {
+      "id": "8555618663",
+      "title": "iPhone 16 Pro, 256 ГБ, SIM + eSIM",
+      "price": 53000,
+      "url": "https://www.avito.ru/moskva/telefony/iphone_16_pro_256_gb_sim_esim_8555618663",
+      "published": "2026-11-29T08:35:37.000Z",
+      "search_group": "iphone",
+      "search_name": "iPhone",
+      "search_groups": [
+        "iphone"
+      ]
+    },
+    {
+      "id": "8581086778",
+      "title": "iPhone 17, 256 ГБ, SIM + eSIM",
+      "price": 75000,
+      "url": "https://www.avito.ru/moskva/telefony/iphone_17_256_gb_sim_esim_8581086778",
+      "published": "2026-11-29T08:34:52.000Z",
+      "search_group": "iphone",
+      "search_name": "iPhone",
+      "search_groups": [
+        "iphone"
+      ]
+    },
+    {
+      "id": "8553900054",
+      "title": "iPhone 16 Pro Max, 256 ГБ, SIM + eSIM",
+      "price": 55500,
+      "url": "https://www.avito.ru/moskva/telefony/iphone_16_pro_max_256_gb_sim_esim_8553900054",
+      "published": "2026-11-29T08:34:35.000Z",
+      "search_group": "iphone",
+      "search_name": "iPhone",
+      "search_groups": [
+        "iphone"
+      ]
+    },
+    {
+      "id": "8584818163",
+      "title": "iPhone 11, 128 ГБ, SIM + eSIM",
+      "price": 10000,
+      "url": "https://www.avito.ru/moskva/telefony/iphone_11_128_gb_sim_esim_8584818163",
+      "published": "2026-11-29T08:33:22.000Z",
+      "search_group": "iphone",
+      "search_name": "iPhone",
+      "search_groups": [
+        "iphone"
+      ]
+    },
     {
       "id": "8537753430",
       "title": "iPhone 17 Pro, 256 ГБ",
@@ -434,7 +480,7 @@
     {
       "id": "8428542698",
       "title": "iPhone 16 Pro Max, 256 ГБ, SIM + eSIM",
-      "price": 74990,
+      "price": 69990,
       "url": "https://www.avito.ru/moskva/telefony/iphone_16_pro_max_256_gb_sim_esim_8428542698",
       "published": "2026-11-29T08:29:19.000Z",
       "search_group": "iphone",
@@ -864,51 +910,15 @@
       ]
     },
     {
-      "id": "8516668270",
-      "title": "iPhone 16, 128 ГБ",
-      "price": 33990,
-      "url": "https://www.avito.ru/moskva/telefony/iphone_16_128_gb_8516668270",
-      "published": "2026-11-29T08:02:23.000Z",
-      "search_group": "iphone",
-      "search_name": "iPhone",
+      "id": "8581596077",
+      "title": "Асer Aspire V3-7716",
+      "price": 13000,
+      "url": "https://www.avito.ru/moskva/noutbuki/aser_aspire_v3-7716_8581596077",
+      "published": "2026-11-29T08:36:25.000Z",
+      "search_group": "laptops",
+      "search_name": "Ноутбуки",
       "search_groups": [
-        "iphone"
-      ]
-    },
-    {
-      "id": "8595287243",
-      "title": "iPhone 16 Pro, 256 ГБ, SIM + eSIM",
-      "price": 59990,
-      "url": "https://www.avito.ru/moskva/telefony/iphone_16_pro_256_gb_sim_esim_8595287243",
-      "published": "2026-11-29T08:02:27.000Z",
-      "search_group": "iphone",
-      "search_name": "iPhone",
-      "search_groups": [
-        "iphone"
-      ]
-    },
-    {
-      "id": "8621709601",
-      "title": "iPhone 15, 128 ГБ",
-      "price": 23490,
-      "url": "https://www.avito.ru/moskva/telefony/iphone_15_128_gb_8621709601",
-      "published": "2026-11-29T08:02:20.000Z",
-      "search_group": "iphone",
-      "search_name": "iPhone",
-      "search_groups": [
-        "iphone"
-      ]
-    },
-    {
-      "id": "8554958954",
-      "title": "iPhone 15 Pro, 256 ГБ, SIM + eSIM",
-      "price": 50990,
-      "url": "https://www.avito.ru/moskva/telefony/iphone_15_pro_256_gb_sim_esim_8554958954",
-      "published": "2026-11-29T08:02:23.000Z",
-      "search_group": "iphone",
-      "search_name": "iPhone",
-      "search_groups": [
-        "iphone"
+        "laptops"
       ]
     },
     {
@@ -1500,15 +1510,243 @@
       ]
     },
     {
-      "id": "8585033070",
-      "title": "Ноутбук трансформер Acer Spin 1",
-      "price": 6500,
-      "url": "https://www.avito.ru/moskva/noutbuki/noutbuk_transformer_acer_spin_1_8585033070",
-      "published": "2026-11-29T05:52:12.000Z",
-      "search_group": "laptops",
-      "search_name": "Ноутбуки",
+      "id": "8534185682",
+      "title": "Premiata Midquinn-d 6021 Кроссовки",
+      "price": 22000,
+      "url": "https://www.avito.ru/moskva/odezhda_obuv_aksessuary/premiata_midquinn-d_6021_krossovki_8534185682",
+      "published": "2026-11-29T08:36:53.000Z",
+      "search_group": "sneakers",
+      "search_name": "Кроссовки",
       "search_groups": [
-        "laptops"
+        "sneakers"
+      ]
+    },
+    {
+      "id": "8534263102",
+      "title": "Кроссовки New Balance 574 с мехом зелёные",
+      "price": 4490,
+      "url": "https://www.avito.ru/moskva/odezhda_obuv_aksessuary/krossovki_new_balance_574_s_mehom_zelenye_8534263102",
+      "published": "2026-11-29T08:36:42.000Z",
+      "search_group": "sneakers",
+      "search_name": "Кроссовки",
+      "search_groups": [
+        "sneakers"
+      ]
+    },
+    {
+      "id": "8621051084",
+      "title": "Ботинки timberland с мехом Black",
+      "price": 4890,
+      "url": "https://www.avito.ru/moskva/odezhda_obuv_aksessuary/botinki_timberland_s_mehom_black_8621051084",
+      "published": "2026-11-29T08:36:31.000Z",
+      "search_group": "sneakers",
+      "search_name": "Кроссовки",
+      "search_groups": [
+        "sneakers"
+      ]
+    },
+    {
+      "id": "8584965156",
+      "title": "Кроссовки Jordan 1 Mid Coral Stardust, размер 36",
+      "price": 6990,
+      "url": "https://www.avito.ru/moskva/odezhda_obuv_aksessuary/krossovki_jordan_1_mid_coral_stardust_razmer_36_8584965156",
+      "published": "2026-11-29T08:36:37.000Z",
+      "search_group": "sneakers",
+      "search_name": "Кроссовки",
+      "search_groups": [
+        "sneakers"
+      ]
+    },
+    {
+      "id": "8579375655",
+      "title": "Кроссовки Jordan 1 Mid Dutch Green, размер 37",
+      "price": 6990,
+      "url": "https://www.avito.ru/moskva/odezhda_obuv_aksessuary/krossovki_jordan_1_mid_dutch_green_razmer_37_8579375655",
+      "published": "2026-11-29T08:36:19.000Z",
+      "search_group": "sneakers",
+      "search_name": "Кроссовки",
+      "search_groups": [
+        "sneakers"
+      ]
+    },
+    {
+      "id": "8537758626",
+      "title": "Ботинки мужские зимние timberland",
+      "price": 9990,
+      "url": "https://www.avito.ru/moskva/odezhda_obuv_aksessuary/botinki_muzhskie_zimnie_timberland_8537758626",
+      "published": "2026-11-29T08:36:00.000Z",
+      "search_group": "sneakers",
+      "search_name": "Кроссовки",
+      "search_groups": [
+        "sneakers"
+      ]
+    },
+    {
+      "id": "8585514490",
+      "title": "Кроссовки Puma 41.5 и 43.5 размер оригинал",
+      "price": 6999,
+      "url": "https://www.avito.ru/moskva/odezhda_obuv_aksessuary/krossovki_puma_41.5_i_43.5_razmer_original_8585514490",
+      "published": "2026-11-29T08:36:02.000Z",
+      "search_group": "sneakers",
+      "search_name": "Кроссовки",
+      "search_groups": [
+        "sneakers"
+      ]
+    },
+    {
+      "id": "8465016599",
+      "title": "New Balance 574 Legacy Cordura pack 45",
+      "price": 8500,
+      "url": "https://www.avito.ru/moskva/odezhda_obuv_aksessuary/new_balance_574_legacy_cordura_pack_45_8465016599",
+      "published": "2026-11-29T08:36:00.000Z",
+      "search_group": "sneakers",
+      "search_name": "Кроссовки",
+      "search_groups": [
+        "sneakers"
+      ]
+    },
+    {
+      "id": "8594874488",
+      "title": "Кроссовки Jordan 1 Mid Dutch Green, размер 36",
+      "price": 6990,
+      "url": "https://www.avito.ru/moskva/odezhda_obuv_aksessuary/krossovki_jordan_1_mid_dutch_green_razmer_36_8594874488",
+      "published": "2026-11-29T08:35:56.000Z",
+      "search_group": "sneakers",
+      "search_name": "Кроссовки",
+      "search_groups": [
+        "sneakers"
+      ]
+    },
+    {
+      "id": "8509485146",
+      "title": "Кроссовки Hide & Jack синие",
+      "price": 7090,
+      "url": "https://www.avito.ru/moskva/odezhda_obuv_aksessuary/krossovki_hide_jack_sinie_8509485146",
+      "published": "2026-11-29T08:35:37.000Z",
+      "search_group": "sneakers",
+      "search_name": "Кроссовки",
+      "search_groups": [
+        "sneakers"
+      ]
+    },
+    {
+      "id": "8428393229",
+      "title": "Кроссовки Jordan 1 High Summer '96, размер 41",
+      "price": 6990,
+      "url": "https://www.avito.ru/moskva/odezhda_obuv_aksessuary/krossovki_jordan_1_high_summer_96_razmer_41_8428393229",
+      "published": "2026-11-29T08:35:33.000Z",
+      "search_group": "sneakers",
+      "search_name": "Кроссовки",
+      "search_groups": [
+        "sneakers"
+      ]
+    },
+    {
+      "id": "8516671229",
+      "title": "Кроссовки Jordan 1 High Summer '96, размер 40",
+      "price": 6990,
+      "url": "https://www.avito.ru/moskva/odezhda_obuv_aksessuary/krossovki_jordan_1_high_summer_96_razmer_40_8516671229",
+      "published": "2026-11-29T08:35:08.000Z",
+      "search_group": "sneakers",
+      "search_name": "Кроссовки",
+      "search_groups": [
+        "sneakers"
+      ]
+    },
+    {
+      "id": "8436255630",
+      "title": "Кроссовки Nike Air Jordan 1 Retro Low OG SP Travis Scott Olive",
+      "price": 11990,
+      "url": "https://www.avito.ru/moskva/odezhda_obuv_aksessuary/krossovki_nike_air_jordan_1_retro_low_og_sp_travis_scott_olive_8436255630",
+      "published": "2026-11-29T08:34:56.000Z",
+      "search_group": "sneakers",
+      "search_name": "Кроссовки",
+      "search_groups": [
+        "sneakers"
+      ]
+    },
+    {
+      "id": "8465315077",
+      "title": "New Balance 740 White Silver Metallic Кроссовки",
+      "price": 4430,
+      "url": "https://www.avito.ru/moskva/odezhda_obuv_aksessuary/new_balance_740_white_silver_metallic_krossovki_8465315077",
+      "published": "2026-11-29T08:34:52.000Z",
+      "search_group": "sneakers",
+      "search_name": "Кроссовки",
+      "search_groups": [
+        "sneakers"
+      ]
+    },
+    {
+      "id": "8433941416",
+      "title": "Кроссовки Jordan 1 High Summer '96, размер 38",
+      "price": 6990,
+      "url": "https://www.avito.ru/moskva/odezhda_obuv_aksessuary/krossovki_jordan_1_high_summer_96_razmer_38_8433941416",
+      "published": "2026-11-29T08:34:48.000Z",
+      "search_group": "sneakers",
+      "search_name": "Кроссовки",
+      "search_groups": [
+        "sneakers"
+      ]
+    },
+    {
+      "id": "8516315743",
+      "title": "Nike Air Force 1 Low “Black and White” оригинал",
+      "price": 11000,
+      "url": "https://www.avito.ru/moskva/odezhda_obuv_aksessuary/nike_air_force_1_low_black_and_white_original_8516315743",
+      "published": "2026-11-29T08:34:54.000Z",
+      "search_group": "sneakers",
+      "search_name": "Кроссовки",
+      "search_groups": [
+        "sneakers"
+      ]
+    },
+    {
+      "id": "8424191265",
+      "title": "Кроссовки New Balance 574 с мехом синие",
+      "price": 4490,
+      "url": "https://www.avito.ru/moskva/odezhda_obuv_aksessuary/krossovki_new_balance_574_s_mehom_sinie_8424191265",
+      "published": "2026-11-29T08:34:34.000Z",
+      "search_group": "sneakers",
+      "search_name": "Кроссовки",
+      "search_groups": [
+        "sneakers"
+      ]
+    },
+    {
+      "id": "8527456781",
+      "title": "Зимние salomon evasion 2 goretex 9.5us оригинал",
+      "price": 5490,
+      "url": "https://www.avito.ru/moskva/odezhda_obuv_aksessuary/zimnie_salomon_evasion_2_goretex_9.5us_original_8527456781",
+      "published": "2026-11-29T08:34:13.000Z",
+      "search_group": "sneakers",
+      "search_name": "Кроссовки",
+      "search_groups": [
+        "sneakers"
+      ]
+    },
+    {
+      "id": "8477948548",
+      "title": "Кроссовки Jordan 1 High Summer '96, размер 37",
+      "price": 6990,
+      "url": "https://www.avito.ru/moskva/odezhda_obuv_aksessuary/krossovki_jordan_1_high_summer_96_razmer_37_8477948548",
+      "published": "2026-11-29T08:34:25.000Z",
+      "search_group": "sneakers",
+      "search_name": "Кроссовки",
+      "search_groups": [
+        "sneakers"
+      ]
+    },
+    {
+      "id": "8508862280",
+      "title": "Jordan 1 Low Dark Pony Кроссовки р.41",
+      "price": 5490,
+      "url": "https://www.avito.ru/moskva/odezhda_obuv_aksessuary/jordan_1_low_dark_pony_krossovki_r.41_8508862280",
+      "published": "2026-11-29T08:34:16.000Z",
+      "search_group": "sneakers",
+      "search_name": "Кроссовки",
+      "search_groups": [
+        "sneakers"
       ]
     },
     {
@@ -1553,6 +1791,30 @@
       "price": 5490,
       "url": "https://www.avito.ru/moskva/odezhda_obuv_aksessuary/jordan_1_low_dark_pony_krossovki_39_eur_8443167565",
       "published": "2026-11-29T08:33:33.000Z",
+      "search_group": "sneakers",
+      "search_name": "Кроссовки",
+      "search_groups": [
+        "sneakers"
+      ]
+    },
+    {
+      "id": "8509366812",
+      "title": "Кроссовки Jordan 1 High Military Blue, размер 37",
+      "price": 6990,
+      "url": "https://www.avito.ru/moskva/odezhda_obuv_aksessuary/krossovki_jordan_1_high_military_blue_razmer_37_8509366812",
+      "published": "2026-11-29T08:33:33.000Z",
+      "search_group": "sneakers",
+      "search_name": "Кроссовки",
+      "search_groups": [
+        "sneakers"
+      ]
+    },
+    {
+      "id": "8527112598",
+      "title": "Кроссовки мужские Loro Piana Week End Evo",
+      "price": 13990,
+      "url": "https://www.avito.ru/moskva/odezhda_obuv_aksessuary/krossovki_muzhskie_loro_piana_week_end_evo_8527112598",
+      "published": "2026-11-29T08:33:21.000Z",
       "search_group": "sneakers",
       "search_name": "Кроссовки",
       "search_groups": [
@@ -1824,279 +2086,87 @@
       ]
     },
     {
-      "id": "8436100830",
-      "title": "Кроссовки Jordan 1 Mid Sesame, размер 37",
-      "price": 6990,
-      "url": "https://www.avito.ru/moskva/odezhda_obuv_aksessuary/krossovki_jordan_1_mid_sesame_razmer_37_8436100830",
-      "published": "2026-11-29T08:30:26.000Z",
-      "search_group": "sneakers",
-      "search_name": "Кроссовки",
+      "id": "8515903782",
+      "title": "Куртка аляска зимняя",
+      "price": 4500,
+      "url": "https://www.avito.ru/moskva/odezhda_obuv_aksessuary/kurtka_alyaska_zimnyaya_8515903782",
+      "published": "2026-11-29T08:37:12.000Z",
+      "search_group": "winter_jackets",
+      "search_name": "Зимние куртки",
       "search_groups": [
-        "sneakers"
+        "winter_jackets"
       ]
     },
     {
-      "id": "8554657292",
-      "title": "Кроссовки Jordan 1 Low Shy Pink 41 EUR",
-      "price": 5290,
-      "url": "https://www.avito.ru/moskva/odezhda_obuv_aksessuary/krossovki_jordan_1_low_shy_pink_41_eur_8554657292",
-      "published": "2026-11-29T08:30:26.000Z",
-      "search_group": "sneakers",
-      "search_name": "Кроссовки",
+      "id": "8412819860",
+      "title": "Куртка DWP 515 Regatta оригинал",
+      "price": 8500,
+      "url": "https://www.avito.ru/moskva/odezhda_obuv_aksessuary/kurtka_dwp_515_regatta_original_8412819860",
+      "published": "2026-11-29T08:36:29.000Z",
+      "search_group": "winter_jackets",
+      "search_name": "Зимние куртки",
       "search_groups": [
-        "sneakers"
+        "winter_jackets"
       ]
     },
     {
-      "id": "8621065784",
-      "title": "Кроссовки New balance 9060 с мехом 41-46",
-      "price": 3890,
-      "url": "https://www.avito.ru/moskva/odezhda_obuv_aksessuary/krossovki_new_balance_9060_s_mehom_41-46_8621065784",
-      "published": "2026-11-29T08:30:03.000Z",
-      "search_group": "sneakers",
-      "search_name": "Кроссовки",
+      "id": "8487074498",
+      "title": "Куртка зимняя женская",
+      "price": 4347,
+      "url": "https://www.avito.ru/moskva/odezhda_obuv_aksessuary/kurtka_zimnyaya_zhenskaya_8487074498",
+      "published": "2026-11-29T08:36:17.000Z",
+      "search_group": "winter_jackets",
+      "search_name": "Зимние куртки",
       "search_groups": [
-        "sneakers"
+        "winter_jackets"
       ]
     },
     {
-      "id": "8462044463",
-      "title": "Jordan 1 Low Shy Pink Кроссовки р.40",
-      "price": 5290,
-      "url": "https://www.avito.ru/moskva/odezhda_obuv_aksessuary/jordan_1_low_shy_pink_krossovki_r.40_8462044463",
-      "published": "2026-11-29T08:30:03.000Z",
-      "search_group": "sneakers",
-      "search_name": "Кроссовки",
+      "id": "8428197746",
+      "title": "Мужская зимняя куртка Loro Piana пух",
+      "price": 15000,
+      "url": "https://www.avito.ru/moskva/odezhda_obuv_aksessuary/muzhskaya_zimnyaya_kurtka_loro_piana_puh_8428197746",
+      "published": "2026-11-29T08:35:51.000Z",
+      "search_group": "winter_jackets",
+      "search_name": "Зимние куртки",
       "search_groups": [
-        "sneakers"
+        "winter_jackets"
       ]
     },
     {
-      "id": "8505831456",
-      "title": "Кроссовки Jordan 1 Mid Sesame, размер 36",
-      "price": 6990,
-      "url": "https://www.avito.ru/moskva/odezhda_obuv_aksessuary/krossovki_jordan_1_mid_sesame_razmer_36_8505831456",
-      "published": "2026-11-29T08:30:03.000Z",
-      "search_group": "sneakers",
-      "search_name": "Кроссовки",
-      "search_groups": [
-        "sneakers"
-      ]
-    },
-    {
-      "id": "8536844726",
-      "title": "Кроссовки Jordan 1 Low Shy Pink 39 р-р",
-      "price": 5290,
-      "url": "https://www.avito.ru/moskva/odezhda_obuv_aksessuary/krossovki_jordan_1_low_shy_pink_39_r-r_8536844726",
-      "published": "2026-11-29T08:29:44.000Z",
-      "search_group": "sneakers",
-      "search_name": "Кроссовки",
-      "search_groups": [
-        "sneakers"
-      ]
-    },
-    {
-      "id": "8508889669",
-      "title": "Кеды phillipe model paris",
-      "price": 3590,
-      "url": "https://www.avito.ru/moskva/odezhda_obuv_aksessuary/kedy_phillipe_model_paris_8508889669",
-      "published": "2026-11-29T08:29:48.000Z",
-      "search_group": "sneakers",
-      "search_name": "Кроссовки",
-      "search_groups": [
-        "sneakers"
-      ]
-    },
-    {
-      "id": "8534515271",
-      "title": "Кроссовки Jordan 1 Mid CW7591-100, размер 40",
-      "price": 6990,
-      "url": "https://www.avito.ru/moskva/odezhda_obuv_aksessuary/krossovki_jordan_1_mid_cw7591-100_razmer_40_8534515271",
-      "published": "2026-11-29T08:29:33.000Z",
-      "search_group": "sneakers",
-      "search_name": "Кроссовки",
-      "search_groups": [
-        "sneakers"
-      ]
-    },
-    {
-      "id": "8537295776",
-      "title": "Кроссовки Louis Vuitton Оригинал",
+      "id": "8464842857",
+      "title": "Куртка зимняя пуховик RedFox, размер 56",
       "price": 7000,
-      "url": "https://www.avito.ru/moskva/odezhda_obuv_aksessuary/krossovki_louis_vuitton_original_8537295776",
-      "published": "2026-11-29T08:30:32.000Z",
-      "search_group": "sneakers",
-      "search_name": "Кроссовки",
+      "url": "https://www.avito.ru/moskva/odezhda_obuv_aksessuary/kurtka_zimnyaya_puhovik_redfox_razmer_56_8464842857",
+      "published": "2026-11-29T08:34:30.000Z",
+      "search_group": "winter_jackets",
+      "search_name": "Зимние куртки",
       "search_groups": [
-        "sneakers"
+        "winter_jackets"
       ]
     },
     {
-      "id": "8527407787",
-      "title": "Кроссовки Jordan 1 Mid CW7591-100, размер 36",
-      "price": 6990,
-      "url": "https://www.avito.ru/moskva/odezhda_obuv_aksessuary/krossovki_jordan_1_mid_cw7591-100_razmer_36_8527407787",
-      "published": "2026-11-29T08:29:13.000Z",
-      "search_group": "sneakers",
-      "search_name": "Кроссовки",
+      "id": "8509153569",
+      "title": "Зимняя куртка Аляска y2k",
+      "price": 3480,
+      "url": "https://www.avito.ru/moskva/odezhda_obuv_aksessuary/zimnyaya_kurtka_alyaska_y2k_8509153569",
+      "published": "2026-11-29T08:33:55.000Z",
+      "search_group": "winter_jackets",
+      "search_name": "Зимние куртки",
       "search_groups": [
-        "sneakers"
+        "winter_jackets"
       ]
     },
     {
-      "id": "8486270725",
-      "title": "Nike Air Force 1 Low “Triple Black” оригинал",
-      "price": 11000,
-      "url": "https://www.avito.ru/moskva/odezhda_obuv_aksessuary/nike_air_force_1_low_triple_black_original_8486270725",
-      "published": "2026-11-29T08:29:25.000Z",
-      "search_group": "sneakers",
-      "search_name": "Кроссовки",
+      "id": "8486614838",
+      "title": "Куртка зимняя подростковая Luhta с мехом",
+      "price": 4950,
+      "url": "https://www.avito.ru/moskva/odezhda_obuv_aksessuary/kurtka_zimnyaya_podrostkovaya_luhta_s_mehom_8486614838",
+      "published": "2026-11-29T08:35:15.000Z",
+      "search_group": "winter_jackets",
+      "search_name": "Зимние куртки",
       "search_groups": [
-        "sneakers"
-      ]
-    },
-    {
-      "id": "8579451816",
-      "title": "Jordan 1 Low Shy Pink Кроссовки 38 EUR",
-      "price": 5290,
-      "url": "https://www.avito.ru/moskva/odezhda_obuv_aksessuary/jordan_1_low_shy_pink_krossovki_38_eur_8579451816",
-      "published": "2026-11-29T08:29:17.000Z",
-      "search_group": "sneakers",
-      "search_name": "Кроссовки",
-      "search_groups": [
-        "sneakers"
-      ]
-    },
-    {
-      "id": "8638880342",
-      "title": "Кроссовки Jordan 1 High Light Smoke Grey р.39",
-      "price": 6990,
-      "url": "https://www.avito.ru/moskva/odezhda_obuv_aksessuary/krossovki_jordan_1_high_light_smoke_grey_r.39_8638880342",
-      "published": "2026-11-29T08:28:55.000Z",
-      "search_group": "sneakers",
-      "search_name": "Кроссовки",
-      "search_groups": [
-        "sneakers"
-      ]
-    },
-    {
-      "id": "8504004384",
-      "title": "Кроссовки Jordan 1 Low Shy Pink разм. 36",
-      "price": 5290,
-      "url": "https://www.avito.ru/moskva/odezhda_obuv_aksessuary/krossovki_jordan_1_low_shy_pink_razm._36_8504004384",
-      "published": "2026-11-29T08:28:54.000Z",
-      "search_group": "sneakers",
-      "search_name": "Кроссовки",
-      "search_groups": [
-        "sneakers"
-      ]
-    },
-    {
-      "id": "8554582478",
-      "title": "Кроссовки Jordan 1 High Light Smoke Grey р.38",
-      "price": 6990,
-      "url": "https://www.avito.ru/moskva/odezhda_obuv_aksessuary/krossovki_jordan_1_high_light_smoke_grey_r.38_8554582478",
-      "published": "2026-11-29T08:28:33.000Z",
-      "search_group": "sneakers",
-      "search_name": "Кроссовки",
-      "search_groups": [
-        "sneakers"
-      ]
-    },
-    {
-      "id": "8462068719",
-      "title": "Кроссовки Jordan 1 Low Neutral Olive 40 р-р",
-      "price": 5590,
-      "url": "https://www.avito.ru/moskva/odezhda_obuv_aksessuary/krossovki_jordan_1_low_neutral_olive_40_r-r_8462068719",
-      "published": "2026-11-29T08:28:20.000Z",
-      "search_group": "sneakers",
-      "search_name": "Кроссовки",
-      "search_groups": [
-        "sneakers"
-      ]
-    },
-    {
-      "id": "8641427119",
-      "title": "Кроссовки Jordan 1 High Light Smoke Grey р.37",
-      "price": 6990,
-      "url": "https://www.avito.ru/moskva/odezhda_obuv_aksessuary/krossovki_jordan_1_high_light_smoke_grey_r.37_8641427119",
-      "published": "2026-11-29T08:28:16.000Z",
-      "search_group": "sneakers",
-      "search_name": "Кроссовки",
-      "search_groups": [
-        "sneakers"
-      ]
-    },
-    {
-      "id": "8516373347",
-      "title": "Jordan 1 Low Neutral Olive Кроссовки 39 EUR",
-      "price": 5590,
-      "url": "https://www.avito.ru/moskva/odezhda_obuv_aksessuary/jordan_1_low_neutral_olive_krossovki_39_eur_8516373347",
-      "published": "2026-11-29T08:28:00.000Z",
-      "search_group": "sneakers",
-      "search_name": "Кроссовки",
-      "search_groups": [
-        "sneakers"
-      ]
-    },
-    {
-      "id": "8465506938",
-      "title": "Кроссовки Jordan 1 High Light Smoke Grey р.36",
-      "price": 6990,
-      "url": "https://www.avito.ru/moskva/odezhda_obuv_aksessuary/krossovki_jordan_1_high_light_smoke_grey_r.36_8465506938",
-      "published": "2026-11-29T08:27:42.000Z",
-      "search_group": "sneakers",
-      "search_name": "Кроссовки",
-      "search_groups": [
-        "sneakers"
-      ]
-    },
-    {
-      "id": "8620952037",
-      "title": "Кроссовки New balance 9060 с мехом",
-      "price": 3890,
-      "url": "https://www.avito.ru/moskva/odezhda_obuv_aksessuary/krossovki_new_balance_9060_s_mehom_8620952037",
-      "published": "2026-11-29T08:27:43.000Z",
-      "search_group": "sneakers",
-      "search_name": "Кроссовки",
-      "search_groups": [
-        "sneakers"
-      ]
-    },
-    {
-      "id": "8638871150",
-      "title": "Кроссовки Jordan 1 Low Neutral Olive разм. 38",
-      "price": 5590,
-      "url": "https://www.avito.ru/moskva/odezhda_obuv_aksessuary/krossovki_jordan_1_low_neutral_olive_razm._38_8638871150",
-      "published": "2026-11-29T08:27:43.000Z",
-      "search_group": "sneakers",
-      "search_name": "Кроссовки",
-      "search_groups": [
-        "sneakers"
-      ]
-    },
-    {
-      "id": "8537334604",
-      "title": "Кроссовки Jordan 1 High Lucky Green, размер 44",
-      "price": 6990,
-      "url": "https://www.avito.ru/moskva/odezhda_obuv_aksessuary/krossovki_jordan_1_high_lucky_green_razmer_44_8537334604",
-      "published": "2026-11-29T08:27:25.000Z",
-      "search_group": "sneakers",
-      "search_name": "Кроссовки",
-      "search_groups": [
-        "sneakers"
-      ]
-    },
-    {
-      "id": "8621028738",
-      "title": "Костюм из «лапши»-кашемира 46–56",
-      "price": 3490,
-      "url": "https://www.avito.ru/moskva/odezhda_obuv_aksessuary/kostyum_iz_lapshi-kashemira_4656_8621028738",
-      "published": "2026-11-29T08:27:04.000Z",
-      "search_group": "sneakers",
-      "search_name": "Кроссовки",
-      "search_groups": [
-        "sneakers"
+        "winter_jackets"
       ]
     },
     {
@@ -2196,6 +2266,18 @@
       ]
     },
     {
+      "id": "8585140700",
+      "title": "Женская куртка Volante 46",
+      "price": 500,
+      "url": "https://www.avito.ru/moskva/odezhda_obuv_aksessuary/zhenskaya_kurtka_volante_46_8585140700",
+      "published": "2026-11-29T08:26:11.000Z",
+      "search_group": "winter_jackets",
+      "search_name": "Зимние куртки",
+      "search_groups": [
+        "winter_jackets"
+      ]
+    },
+    {
       "id": "8638820201",
       "title": "Пуховик Jaded London Alaska type",
       "price": 4490,
@@ -2213,6 +2295,18 @@
       "price": 4990,
       "url": "https://www.avito.ru/moskva/odezhda_obuv_aksessuary/kurtka_zimnyaya_canada_goose_8585776120",
       "published": "2026-11-29T08:25:22.000Z",
+      "search_group": "winter_jackets",
+      "search_name": "Зимние куртки",
+      "search_groups": [
+        "winter_jackets"
+      ]
+    },
+    {
+      "id": "8462229665",
+      "title": "Куртка Calvin Klein",
+      "price": 3500,
+      "url": "https://www.avito.ru/moskva/odezhda_obuv_aksessuary/kurtka_calvin_klein_8462229665",
+      "published": "2026-11-29T08:24:43.000Z",
       "search_group": "winter_jackets",
       "search_name": "Зимние куртки",
       "search_groups": [
@@ -2580,123 +2674,15 @@
       ]
     },
     {
-      "id": "8509435950",
-      "title": "Косуха First зимняя XXL",
-      "price": 21000,
-      "url": "https://www.avito.ru/moskva/odezhda_obuv_aksessuary/kosuha_first_zimnyaya_xxl_8509435950",
-      "published": "2026-11-29T08:06:18.000Z",
-      "search_group": "winter_jackets",
-      "search_name": "Зимние куртки",
+      "id": "8435867191",
+      "title": "Телевизор Hisense 43 дюйма",
+      "price": 0,
+      "url": "https://www.avito.ru/moskva/audio_i_video/televizor_hisense_43_dyuyma_8435867191",
+      "published": "2026-11-29T08:36:34.000Z",
+      "search_group": "tv",
+      "search_name": "Телевизоры",
       "search_groups": [
-        "winter_jackets"
-      ]
-    },
-    {
-      "id": "8585321158",
-      "title": "Спецодежда зимняя. Костюм. Куртка и штаны",
-      "price": 4000,
-      "url": "https://www.avito.ru/moskva/odezhda_obuv_aksessuary/spetsodezhda_zimnyaya._kostyum._kurtka_i_shtany_8585321158",
-      "published": "2026-11-29T08:05:55.000Z",
-      "search_group": "winter_jackets",
-      "search_name": "Зимние куртки",
-      "search_groups": [
-        "winter_jackets"
-      ]
-    },
-    {
-      "id": "8641517707",
-      "title": "Куртка зимняя",
-      "price": 850,
-      "url": "https://www.avito.ru/moskva/odezhda_obuv_aksessuary/kurtka_zimnyaya_8641517707",
-      "published": "2026-11-29T08:05:19.000Z",
-      "search_group": "winter_jackets",
-      "search_name": "Зимние куртки",
-      "search_groups": [
-        "winter_jackets"
-      ]
-    },
-    {
-      "id": "8487235640",
-      "title": "Куртка зимняя унисекс",
-      "price": 1648,
-      "url": "https://www.avito.ru/moskva/odezhda_obuv_aksessuary/kurtka_zimnyaya_uniseks_8487235640",
-      "published": "2026-11-29T08:04:06.000Z",
-      "search_group": "winter_jackets",
-      "search_name": "Зимние куртки",
-      "search_groups": [
-        "winter_jackets"
-      ]
-    },
-    {
-      "id": "8640804629",
-      "title": "Пуховик Black Yak Extreme Peak оригинал",
-      "price": 17200,
-      "url": "https://www.avito.ru/moskva/odezhda_obuv_aksessuary/puhovik_black_yak_extreme_peak_original_8640804629",
-      "published": "2026-11-29T08:03:54.000Z",
-      "search_group": "winter_jackets",
-      "search_name": "Зимние куртки",
-      "search_groups": [
-        "winter_jackets"
-      ]
-    },
-    {
-      "id": "8553950475",
-      "title": "Пуховик зимний love republic",
-      "price": 4900,
-      "url": "https://www.avito.ru/moskva/odezhda_obuv_aksessuary/puhovik_zimniy_love_republic_8553950475",
-      "published": "2026-11-29T08:03:51.000Z",
-      "search_group": "winter_jackets",
-      "search_name": "Зимние куртки",
-      "search_groups": [
-        "winter_jackets"
-      ]
-    },
-    {
-      "id": "8555333365",
-      "title": "Куртка зимняя Сolumbia omni heat M",
-      "price": 3500,
-      "url": "https://www.avito.ru/moskva/odezhda_obuv_aksessuary/kurtka_zimnyaya_solumbia_omni_heat_m_8555333365",
-      "published": "2026-11-29T08:03:47.000Z",
-      "search_group": "winter_jackets",
-      "search_name": "Зимние куртки",
-      "search_groups": [
-        "winter_jackets"
-      ]
-    },
-    {
-      "id": "8436748649",
-      "title": "Зимняя двойка columbia NEW collection",
-      "price": 5990,
-      "url": "https://www.avito.ru/moskva/odezhda_obuv_aksessuary/zimnyaya_dvoyka_columbia_new_collection_8436748649",
-      "published": "2026-11-29T08:03:00.000Z",
-      "search_group": "winter_jackets",
-      "search_name": "Зимние куртки",
-      "search_groups": [
-        "winter_jackets"
-      ]
-    },
-    {
-      "id": "8509196712",
-      "title": "Куртка зимняя Nike с капюшоном",
-      "price": 3000,
-      "url": "https://www.avito.ru/moskva/odezhda_obuv_aksessuary/kurtka_zimnyaya_nike_s_kapyushonom_8509196712",
-      "published": "2026-11-29T08:02:22.000Z",
-      "search_group": "winter_jackets",
-      "search_name": "Зимние куртки",
-      "search_groups": [
-        "winter_jackets"
-      ]
-    },
-    {
-      "id": "8579042184",
-      "title": "Мужская зимняя куртка alpha industries",
-      "price": 6849,
-      "url": "https://www.avito.ru/moskva/odezhda_obuv_aksessuary/muzhskaya_zimnyaya_kurtka_alpha_industries_8579042184",
-      "published": "2026-11-29T08:03:11.000Z",
-      "search_group": "winter_jackets",
-      "search_name": "Зимние куртки",
-      "search_groups": [
-        "winter_jackets"
+        "tv"
       ]
     },
     {
@@ -3281,18 +3267,6 @@
       "price": 500,
       "url": "https://www.avito.ru/moskva/audio_i_video/aeromysh_pult_g10s_s_golosovym_upravleniem_8428287443",
       "published": "2026-11-29T07:15:39.000Z",
-      "search_group": "tv",
-      "search_name": "Телевизоры",
-      "search_groups": [
-        "tv"
-      ]
-    },
-    {
-      "id": "8595552191",
-      "title": "Телевизор Tuvio 55 диагональ",
-      "price": 15000,
-      "url": "https://www.avito.ru/moskva/audio_i_video/televizor_tuvio_55_diagonal_8595552191",
-      "published": "2026-11-29T07:15:33.000Z",
       "search_group": "tv",
       "search_name": "Телевизоры",
       "search_groups": [
