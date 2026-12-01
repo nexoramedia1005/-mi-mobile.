@@ -27,30 +27,440 @@
 <section id="money" class="hide"><div class="heading">Деньги</div><p class="desc">Бюджет и фактический финансовый результат.</p><div class="panel"><label>Текущий общий бюджет, ₽</label><input type="number" id="budgetInput" min="0"><div class="smalltext" style="margin-top:7px">Укажи сумму, которой реально располагаешь для закупок. Значение хранится на этом устройстве.</div><button class="btn primary section" id="saveBudget">Сохранить бюджет</button></div><div class="grid"><div class="card"><div class="metric-label">Выручка</div><div class="metric" id="revenueMetric">0 ₽</div></div><div class="card"><div class="metric-label">Вложено в товары</div><div class="metric" id="investedMetric">0 ₽</div></div></div><div class="section"><div class="section-title">Закрытые сделки</div><div id="soldList"></div></div></section>
 </main>
 <nav class="tabs"><button class="tab active" data-tab="home">Главная</button><button class="tab" data-tab="market">Рынок</button><button class="tab" data-tab="inventory">Товары</button><button class="tab" data-tab="money">Деньги</button></nav>
+
 <script>
-const $=id=>document.getElementById(id), money=n=>new Intl.NumberFormat('ru-RU',{maximumFractionDigits:0}).format(Number(n)||0)+' ₽';
-const KEY='ami2-local-v1';let state={budget:0,items:[]},market=[];
-try{const saved=JSON.parse(localStorage.getItem(KEY)||'null');if(saved&&typeof saved==='object')state={...state,...saved}}catch(e){}
-function persist(){localStorage.setItem(KEY,JSON.stringify(state));render()}
-function net(x){return (Number(x.sale)||0)-(Number(x.cost)||0)-(Number(x.extra)||0)-(Number(x.fees)||0)}
-function render(){const active=state.items.filter(x=>!x.sold),sold=state.items.filter(x=>x.sold),profit=sold.reduce((a,x)=>a+net(x),0),revenue=sold.reduce((a,x)=>a+(Number(x.sale)||0),0),invested=active.reduce((a,x)=>a+(Number(x.cost)||0)+(Number(x.extra)||0),0);
-$('budgetMetric').textContent=money(state.budget);$('stockMetric').textContent=active.length;$('profitMetric').textContent=money(profit);$('profitMetric').className='metric '+(profit>=0?'positive':'negative');$('marketMetric').textContent=market.length||'—';$('budgetInput').value=state.budget;$('revenueMetric').textContent=money(revenue);$('investedMetric').textContent=money(invested);
-$('homeInventory').innerHTML=active.length?active.slice(0,4).map(cardHTML).join(''):'<div class="empty">Пока нет товаров. Добавь первую закупку в разделе «Товары».</div>';
-$('inventoryList').innerHTML=active.length?active.map(cardHTML).join(''):'<div class="empty">Нет товаров в наличии.</div>';
-$('soldList').innerHTML=sold.length?sold.map(x=>'<div class="panel"><div class="row between"><strong>'+esc(x.name)+'</strong><span class="'+(net(x)>=0?'positive':'negative')+'">'+money(net(x))+'</span></div><div class="smalltext">Продано за '+money(x.sale)+' · Закупка '+money(x.cost)+' · Расходы '+money((+x.extra||0)+(+x.fees||0))+'</div></div>').join(''):'<div class="empty">Пока нет закрытых сделок. Отметь товар как проданный, чтобы учесть фактическую прибыль.</div>';
+const $ = id => document.getElementById(id);
+const money = n => new Intl.NumberFormat('ru-RU', {
+  maximumFractionDigits: 0
+}).format(Number(n) || 0) + ' ₽';
+
+const KEY = 'ami2-local-v1';
+const MIGRATION_KEY = 'ami2-iphone13-stock-fix-v1';
+
+let state = { budget: 0, items: [] };
+let market = [];
+
+try {
+  const saved = JSON.parse(localStorage.getItem(KEY) || 'null');
+  if (saved && typeof saved === 'object') {
+    state = { ...state, ...saved };
+  }
+  if (!Array.isArray(state.items)) state.items = [];
+} catch (e) {
+  console.error('Ошибка чтения данных AMI:', e);
 }
-function cardHTML(x){return '<div class="panel"><div class="listing"><div style="min-width:0"><strong>'+esc(x.name)+'</strong><div class="smalltext">'+esc(x.condition||'')+' · Закупка '+money(x.cost)+' · План '+money(x.ask)+'</div><div class="smalltext">Ожидаемый результат до комиссии: '+money((+x.ask||0)-(+x.cost||0)-(+x.extra||0))+'</div></div><span class="tag">В наличии</span></div><div class="row section"><button class="btn small" onclick="sellItem(\''+x.id+'\')">Отметить продажу</button><button class="btn small" onclick="deleteItem(\''+x.id+'\')">Удалить</button>'+(x.url?'<a class="smalltext" target="_blank" rel="noopener" href="'+safeUrl(x.url)+'">Объявление ↗</a>':'')+'</div></div>'}
-function esc(s){return String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
-function safeUrl(s){try{let u=new URL(s);return ['https:','http:'].includes(u.protocol)?u.href:'#'}catch(e){return '#'}}
-window.sellItem=id=>{const x=state.items.find(i=>i.id===id);if(!x)return;const raw=prompt('Фактическая цена продажи, ₽',String(x.ask||''));if(raw===null)return;const sale=Number(raw);if(!Number.isFinite(sale)||sale<0){alert('Введи корректную цену.');return}const feesRaw=prompt('Комиссии Авито и другие расходы при продаже, ₽','0');if(feesRaw===null)return;const fees=Number(feesRaw);if(!Number.isFinite(fees)||fees<0){alert('Введи корректные расходы.');return}x.sale=sale;x.fees=fees;x.sold=true;x.soldAt=new Date().toISOString();persist()};
-window.deleteItem=id=>{if(!confirm('Удалить эту позицию из учёта?'))return;state.items=state.items.filter(x=>x.id!==id);persist()};
-$('showAdd').onclick=()=>$('addForm').classList.remove('hide');$('cancelAdd').onclick=()=>$('addForm').classList.add('hide');
-$('saveItem').onclick=()=>{const name=$('fName').value.trim(),cost=Number($('fCost').value),ask=Number($('fAsk').value),extra=Number($('fExtra').value||0);if(!name||!Number.isFinite(cost)||cost<0||!Number.isFinite(ask)||ask<0||extra<0){alert('Заполни название и корректные суммы.');return}state.items.unshift({id:crypto.randomUUID?crypto.randomUUID():String(Date.now()),name,condition:$('fCondition').value,cost,ask,extra,url:$('fUrl').value.trim(),sold:false,createdAt:new Date().toISOString()});['fName','fCost','fAsk','fUrl'].forEach(id=>$(id).value='');$('fExtra').value='0';$('addForm').classList.add('hide');persist()};
-$('saveBudget').onclick=()=>{const v=Number($('budgetInput').value);if(!Number.isFinite(v)||v<0){alert('Введи корректный бюджет.');return}state.budget=v;persist()};
-document.querySelectorAll('.tab').forEach(b=>b.onclick=()=>{document.querySelectorAll('.tab').forEach(x=>x.classList.toggle('active',x===b));['home','market','inventory','money'].forEach(id=>$(id).classList.toggle('hide',id!==b.dataset.tab));});
-async function loadMarket(){const status=$('dataStatus');status.textContent='Загрузка рынка…';try{const r=await fetch('../data/avito-results.json',{cache:'no-store'});if(!r.ok)throw new Error('HTTP '+r.status);const j=await r.json();market=Array.isArray(j)?j:(j.listings||j.items||j.results||j.ads||[]);if(!Array.isArray(market))market=[];status.textContent='Сохранённая выборка загружена';const rawDate=j.updated_at||j.generated_at||null;let dateLabel='не указана';if(rawDate){const d=new Date(rawDate);dateLabel=Number.isNaN(d.getTime())?String(rawDate):d.toLocaleString('ru-RU',{timeZone:'Europe/Moscow',dateStyle:'medium',timeStyle:'short'})+' (МСК)'}$('marketInfo').textContent='В выборке: '+market.length+' объявлений. Последний сбор: '+dateLabel+'. Это сохранённые данные, не запуск нового поиска.';renderMarket()}catch(e){market=[];status.textContent='Нет данных рынка';$('marketInfo').textContent='Не удалось загрузить JSON: '+e.message+'. Проверь формат файла data/avito-results.json.';renderMarket()}render()}
-function renderMarket(){const q=($('marketSearch').value||'').toLowerCase();const rows=market.filter(x=>JSON.stringify(x).toLowerCase().includes(q)).slice(0,80);$('marketList').innerHTML=rows.length?rows.map(x=>{const title=x.title||x.name||x.subject||'Объявление без названия',price=x.price??x.price_value??x.amount,city=x.location||x.city||x.address||'Москва, радиус 100 км',url=x.url||x.link;return '<div class="panel listing"><div><strong>'+esc(title)+'</strong><div class="smalltext">'+esc(city)+' · '+(price!=null?money(price):'Цена не указана')+'</div><div class="smalltext">Источник: сохранённая выборка AMI</div></div>'+(url?'<a class="smalltext" target="_blank" rel="noopener" href="'+safeUrl(url)+'">Открыть ↗</a>':'')+'</div>'}).join(''):'<div class="empty">Объявления не найдены или формат источника требует адаптации. AMI не будет подменять отсутствующие данные вымышленными цифрами.</div>'}
-$('marketSearch').addEventListener('input',renderMarket);$('reloadMarket').onclick=loadMarket;
-if('serviceWorker'in navigator)window.addEventListener('load',()=>navigator.serviceWorker.register('./sw.js').catch(()=>{}));
-render();loadMarket();
-</script></body></html>
+
+function migrateTestIphone() {
+  if (localStorage.getItem(MIGRATION_KEY)) return;
+
+  const item = state.items.find(x =>
+    String(x.name || '').toLowerCase().includes('iphone 13 128')
+  );
+
+  if (item && item.sold === true) {
+    item.sold = false;
+    delete item.sale;
+    delete item.fees;
+    delete item.soldAt;
+    item.cost = Number(item.cost) || 18000;
+    item.ask = Number(item.ask) || 27000;
+    item.extra = Number(item.extra) || 500;
+  }
+
+  localStorage.setItem(MIGRATION_KEY, '1');
+  localStorage.setItem(KEY, JSON.stringify(state));
+}
+
+migrateTestIphone();
+
+function persist() {
+  localStorage.setItem(KEY, JSON.stringify(state));
+  render();
+}
+
+function net(x) {
+  return (Number(x.sale) || 0)
+    - (Number(x.cost) || 0)
+    - (Number(x.extra) || 0)
+    - (Number(x.fees) || 0);
+}
+
+function expectedProfit(x) {
+  return (Number(x.ask) || 0)
+    - (Number(x.cost) || 0)
+    - (Number(x.extra) || 0);
+}
+
+function ensureExpectedMetric() {
+  const grid = $('money').querySelector('.grid');
+  if (grid && !$('expectedMetric')) {
+    const card = document.createElement('div');
+    card.className = 'card';
+    card.innerHTML =
+      '<div class="metric-label">Ожидаемая прибыль</div>' +
+      '<div class="metric" id="expectedMetric">0 ₽</div>' +
+      '<div class="smalltext">По товарам в наличии, до комиссии</div>';
+    grid.appendChild(card);
+  }
+}
+
+function render() {
+  const active = state.items.filter(x => x.sold !== true);
+  const sold = state.items.filter(x => x.sold === true);
+
+  const invested = active.reduce((sum, x) =>
+    sum + (Number(x.cost) || 0) + (Number(x.extra) || 0), 0);
+
+  const expected = active.reduce((sum, x) =>
+    sum + expectedProfit(x), 0);
+
+  const profit = sold.reduce((sum, x) => sum + net(x), 0);
+  const revenue = sold.reduce((sum, x) =>
+    sum + (Number(x.sale) || 0), 0);
+
+  const available = Math.max(0, (Number(state.budget) || 0) - invested);
+
+  $('budgetMetric').textContent = money(available);
+  $('stockMetric').textContent = active.length;
+  $('profitMetric').textContent = money(profit);
+  $('profitMetric').className =
+    'metric ' + (profit >= 0 ? 'positive' : 'negative');
+
+  $('marketMetric').textContent = market.length || '—';
+  $('budgetInput').value = state.budget;
+  $('revenueMetric').textContent = money(revenue);
+  $('investedMetric').textContent = money(invested);
+
+  ensureExpectedMetric();
+  if ($('expectedMetric')) {
+    $('expectedMetric').textContent = money(expected);
+  }
+
+  $('homeInventory').innerHTML = active.length
+    ? active.slice(0, 4).map(cardHTML).join('')
+    : '<div class="empty">Пока нет товаров. Добавь первую закупку в разделе «Товары».</div>';
+
+  $('inventoryList').innerHTML = active.length
+    ? active.map(cardHTML).join('')
+    : '<div class="empty">Нет товаров в наличии.</div>';
+
+  $('soldList').innerHTML = sold.length
+    ? sold.map(x => `
+      <div class="panel">
+        <div class="row between">
+          <strong>${esc(x.name)}</strong>
+          <span class="${net(x) >= 0 ? 'positive' : 'negative'}">
+            ${money(net(x))}
+          </span>
+        </div>
+        <div class="smalltext">
+          Продано за ${money(x.sale)} · Закупка ${money(x.cost)}
+          · Расходы ${money((Number(x.extra) || 0) + (Number(x.fees) || 0))}
+        </div>
+        <div class="row section">
+          <button class="btn small" onclick="deleteSold('${escAttr(x.id)}')">
+            Удалить сделку
+          </button>
+        </div>
+      </div>
+    `).join('')
+    : '<div class="empty">Пока нет закрытых сделок. Продажа появится здесь только после подтверждения.</div>';
+}
+
+function cardHTML(x) {
+  return `
+    <div class="panel">
+      <div class="listing">
+        <div style="min-width:0">
+          <strong>${esc(x.name)}</strong>
+          <div class="smalltext">
+            ${esc(x.condition || '')} · Закупка ${money(x.cost)}
+            · План ${money(x.ask)}
+          </div>
+          <div class="smalltext">
+            Ожидаемая прибыль до комиссии: ${money(expectedProfit(x))}
+          </div>
+        </div>
+        <span class="tag">В наличии</span>
+      </div>
+      <div class="row section">
+        <button class="btn small" onclick="sellItem('${escAttr(x.id)}')">
+          Подтвердить продажу
+        </button>
+        <button class="btn small" onclick="deleteItem('${escAttr(x.id)}')">
+          Удалить товар
+        </button>
+        ${x.url
+          ? `<a class="smalltext" target="_blank" rel="noopener"
+               href="${safeUrl(x.url)}">Объявление ↗</a>`
+          : ''}
+      </div>
+    </div>
+  `;
+}
+
+function esc(s) {
+  return String(s ?? '').replace(/[&<>"']/g, c => ({
+    '&': '&amp;',
+    '<': '&lt;',
+    '>': '&gt;',
+    '"': '&quot;',
+    "'": '&#39;'
+  })[c]);
+}
+
+function escAttr(s) {
+  return String(s ?? '').replace(/[^a-zA-Z0-9_-]/g, '');
+}
+
+function safeUrl(s) {
+  try {
+    const u = new URL(s);
+    return ['https:', 'http:'].includes(u.protocol) ? u.href : '#';
+  } catch (e) {
+    return '#';
+  }
+}
+
+window.sellItem = id => {
+  const x = state.items.find(i => i.id === id && i.sold !== true);
+  if (!x) return;
+
+  const raw = prompt(
+    'Фактическая цена продажи, ₽',
+    String(x.ask || '')
+  );
+  if (raw === null) return;
+
+  const sale = Number(raw);
+  if (!Number.isFinite(sale) || sale <= 0) {
+    alert('Введи корректную цену продажи.');
+    return;
+  }
+
+  const feesRaw = prompt(
+    'Комиссии Авито и дополнительные расходы при продаже, ₽',
+    '0'
+  );
+  if (feesRaw === null) return;
+
+  const fees = Number(feesRaw);
+  if (!Number.isFinite(fees) || fees < 0) {
+    alert('Введи корректную сумму расходов.');
+    return;
+  }
+
+  const finalProfit =
+    sale - (Number(x.cost) || 0) -
+    (Number(x.extra) || 0) - fees;
+
+  if (!confirm(
+    'Подтвердить продажу товара «' + x.name + '»?\n\n' +
+    'Цена продажи: ' + money(sale) + '\n' +
+    'Закупка: ' + money(x.cost) + '\n' +
+    'Расходы: ' + money((Number(x.extra) || 0) + fees) + '\n' +
+    'Фактическая прибыль: ' + money(finalProfit)
+  )) return;
+
+  x.sale = sale;
+  x.fees = fees;
+  x.sold = true;
+  x.soldAt = new Date().toISOString();
+
+  persist();
+};
+
+window.deleteItem = id => {
+  const x = state.items.find(i => i.id === id && i.sold !== true);
+  if (!x) return;
+
+  if (!confirm(
+    'Удалить товар «' + x.name + '» из учёта?'
+  )) return;
+
+  state.items = state.items.filter(i => i.id !== id);
+  persist();
+};
+
+window.deleteSold = id => {
+  const x = state.items.find(i => i.id === id && i.sold === true);
+  if (!x) return;
+
+  if (!confirm(
+    'Удалить закрытую сделку «' + x.name +
+    '»? Данные этой сделки будут удалены.'
+  )) return;
+
+  state.items = state.items.filter(i => i.id !== id);
+  persist();
+};
+
+$('showAdd').onclick = () =>
+  $('addForm').classList.remove('hide');
+
+$('cancelAdd').onclick = () =>
+  $('addForm').classList.add('hide');
+
+$('saveItem').onclick = () => {
+  const name = $('fName').value.trim();
+  const cost = Number($('fCost').value);
+  const ask = Number($('fAsk').value);
+  const extra = Number($('fExtra').value || 0);
+
+  if (!name || !Number.isFinite(cost) || cost < 0 ||
+      !Number.isFinite(ask) || ask < 0 ||
+      !Number.isFinite(extra) || extra < 0) {
+    alert('Заполни название и корректные суммы.');
+    return;
+  }
+
+  state.items.unshift({
+    id: crypto.randomUUID
+      ? crypto.randomUUID()
+      : String(Date.now()),
+    name,
+    condition: $('fCondition').value,
+    cost,
+    ask,
+    extra,
+    url: $('fUrl').value.trim(),
+    sold: false,
+    createdAt: new Date().toISOString()
+  });
+
+  ['fName', 'fCost', 'fAsk', 'fUrl'].forEach(id => {
+    $(id).value = '';
+  });
+  $('fExtra').value = '0';
+  $('addForm').classList.add('hide');
+
+  persist();
+};
+
+$('saveBudget').onclick = () => {
+  const v = Number($('budgetInput').value);
+
+  if (!Number.isFinite(v) || v < 0) {
+    alert('Введи корректный бюджет.');
+    return;
+  }
+
+  state.budget = v;
+  persist();
+};
+
+document.querySelectorAll('.tab').forEach(b => {
+  b.onclick = () => {
+    document.querySelectorAll('.tab').forEach(x =>
+      x.classList.toggle('active', x === b)
+    );
+
+    ['home', 'market', 'inventory', 'money'].forEach(id =>
+      $(id).classList.toggle('hide', id !== b.dataset.tab)
+    );
+  };
+});
+
+async function loadMarket() {
+  const status = $('dataStatus');
+  status.textContent = 'Загрузка рынка…';
+
+  try {
+    const r = await fetch('../data/avito-results.json', {
+      cache: 'no-store'
+    });
+    if (!r.ok) throw new Error('HTTP ' + r.status);
+
+    const j = await r.json();
+
+    market = Array.isArray(j)
+      ? j
+      : (j.listings || j.items || j.results || j.ads || []);
+
+    if (!Array.isArray(market)) market = [];
+
+    status.textContent = 'Сохранённая выборка загружена';
+
+    const rawDate = j.updated_at || j.generated_at || null;
+    let dateLabel = 'не указана';
+
+    if (rawDate) {
+      const d = new Date(rawDate);
+      dateLabel = Number.isNaN(d.getTime())
+        ? String(rawDate)
+        : d.toLocaleString('ru-RU', {
+            timeZone: 'Europe/Moscow',
+            dateStyle: 'medium',
+            timeStyle: 'short'
+          }) + ' (МСК)';
+    }
+
+    $('marketInfo').textContent =
+      'В выборке: ' + market.length +
+      ' объявлений. Последний сбор: ' + dateLabel +
+      '. Это сохранённые данные, не запуск нового поиска.';
+
+    renderMarket();
+  } catch (e) {
+    market = [];
+    status.textContent = 'Нет данных рынка';
+    $('marketInfo').textContent =
+      'Не удалось загрузить JSON: ' + e.message +
+      '. Проверь файл data/avito-results.json.';
+    renderMarket();
+  }
+
+  render();
+}
+
+function renderMarket() {
+  const q = ($('marketSearch').value || '').toLowerCase();
+
+  const rows = market.filter(x =>
+    JSON.stringify(x).toLowerCase().includes(q)
+  ).slice(0, 80);
+
+  $('marketList').innerHTML = rows.length
+    ? rows.map(x => {
+        const title = x.title || x.name || x.subject ||
+          'Объявление без названия';
+        const price = x.price ?? x.price_value ?? x.amount;
+        const city = x.location || x.city || x.address ||
+          'Москва, радиус 100 км';
+        const url = x.url || x.link;
+
+        return `
+          <div class="panel listing">
+            <div>
+              <strong>${esc(title)}</strong>
+              <div class="smalltext">
+                ${esc(city)} ·
+                ${price != null ? money(price) : 'Цена не указана'}
+              </div>
+              <div class="smalltext">
+                Источник: сохранённая выборка AMI
+              </div>
+            </div>
+            ${url
+              ? `<a class="smalltext" target="_blank" rel="noopener"
+                   href="${safeUrl(url)}">Открыть ↗</a>`
+              : ''}
+          </div>
+        `;
+      }).join('')
+    : '<div class="empty">Объявления не найдены или данные недоступны. AMI не подставляет вымышленные цифры.</div>';
+}
+
+$('marketSearch').addEventListener('input', renderMarket);
+$('reloadMarket').onclick = loadMarket;
+
+if ('serviceWorker' in navigator) {
+  window.addEventListener('load', () =>
+    navigator.serviceWorker.register('./sw.js').catch(() => {})
+  );
+}
+
+render();
+loadMarket();
+</script>
+</body></html>
