@@ -17,7 +17,7 @@ REMOTE="gdrive:Claude AI-Video-Studio"
 REFS="$REMOTE/Референсы"
 DEST="$REMOTE/Готовые"
 VIDEO_REL="ASMus_Vault_01_Subsea_Cables_1080p.mp4"
-VOICE_REL="${VOICE_REL:-Голоса_Kokoro_02M/05_ASMus_Blend_Fev1n60_Michael40.mp3}"
+VOICE_REL="${VOICE_REL:-Голоса_Kokoro_82M/06_ASMus_Blend_Fenrir60_Michael40.mp3}"
 TEST_SEC="${TEST_SEC:-5}"
 FPS="${FPS:-24}"
 OUT="$TMP/part01_test.mp4"
@@ -42,10 +42,10 @@ if [ -z "${WHISPER_MODEL:-}" ]; then
 fi
 [ -f "${WHISPER_MODEL:-}" ] || die "модель whisper не найдена (задайте WHISPER_MODEL)"
 
-# Голос: точный путь, иначе ищем 05_ASMus_Blend_*Michael40.mp3 в папке Голоса_Kokoro*
+# Голос: точный путь, иначе ищем 06_ASMus_Blend_Fenrir60_Michael40.mp3 в папке Голоса_Kokoro*
 if ! rclone lsf "$REFS/$VOICE_REL" >/dev/null 2>&1 || [ -z "$(rclone lsf "$REFS/$VOICE_REL" 2>/dev/null)" ]; then
   echo "Голос по пути «$VOICE_REL» не найден, ищу по шаблону…"
-  mapfile -t found < <(rclone lsf -R --files-only --include 'Голоса_Kokoro*/05_ASMus_Blend_*Michael40.mp3' "$REFS")
+  mapfile -t found < <(rclone lsf -R --files-only --include 'Голоса_Kokoro*/06_ASMus_Blend_Fenrir60_Michael40.mp3' "$REFS")
   [ "${#found[@]}" -eq 1 ] || { printf '  кандидаты: %s\n' "${found[@]:-нет}"; die "задайте VOICE_REL явно"; }
   VOICE_REL="${found[0]}"
 fi
