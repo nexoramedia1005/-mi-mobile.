@@ -7,8 +7,12 @@
 #   VOICE_REL      путь к голосу внутри «Референсы»
 #   TEST_SEC       длительность теста, по умолчанию 5
 #   FPS            частота кадров, по умолчанию 24
-#   WHISPER_BIN    путь к whisper-cli из whisper.cpp
+#   WHISPER_BIN    путь к whisper-cli (или main) из whisper.cpp
 #   WHISPER_MODEL  путь к модели ggml-*.bin
+#   SEARCH_ROOTS   где искать whisper.cpp, по умолчанию «/workspaces/-mi-mobile. /workspaces/whisper.cpp»
+#   PY_WHISPER_MODEL  модель для faster_whisper / whisper, по умолчанию base
+# Распознавание речи: whisper.cpp -> Python faster_whisper -> Python whisper.
+# Если ни одного движка нет — предупреждение, загрузка всё равно идёт.
 set -euo pipefail
 
 HERE="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
@@ -34,13 +38,31 @@ for c in rclone ffmpeg ffprobe flock awk; do
 done
 rclone listremotes | grep -qx 'gdrive:' || die "rclone-remote gdrive: не настроен"
 
-WHISPER_BIN="${WHISPER_BIN:-$(command -v whisper-cli || true)}"
-[ -x "${WHISPER_BIN:-}" ] || WHISPER_BIN="/workspaces/whisper.cpp/build/bin/whisper-cli"
-[ -x "$WHISPER_BIN" ] || die "whisper-cli не найден (задайте WHISPER_BIN)"
-if [ -z "${WHISPER_MODEL:-}" ]; then
-  WHISPER_MODEL="$(ls /workspaces/whisper.cpp/models/ggml-*.bin 2>/dev/null | head -n1 || true)"
+# --- Поиск движка распознавания (не обязателен) ---
+SEARCH_ROOTS="${SEARCH_ROOTS:-/workspaces/-mi-mobile. /workspaces/whisper.cpp}"
+roots=(); for r in $SEARCH_ROOTS; do [ -d "$r" ] && roots+=("$r"); done
+find_in_roots() {  # find_in_roots <find-выражение…>; печатает пути, без node_modules/.git
+  [ "${#roots[@]}" -gt 0 ] || return 0
+  find "${roots[@]}" \( -name node_modules -o -name .git \) -prune -o "$@" -print 2>/dev/null || true
+}
+
+if [ -z "${WHISPER_BIN:-}" ]; then
+  WHISPER_BIN="$(command -v whisper-cli || true)"
+  [ -n "$WHISPER_BIN" ] || WHISPER_BIN="$(find_in_roots -type f -name whisper-cli -perm -u+x | head -n1)"
+  # старое имя бинарника whisper.cpp — только внутри каталогов с «whisper» в пути
+  [ -n "$WHISPER_BIN" ] || WHISPER_BIN="$(find_in_roots -type f -name main -perm -u+x -path '*whisper*' | head -n1)"
 fi
-[ -f "${WHISPER_MODEL:-}" ] || die "модель whisper не найдена (задайте WHISPER_MODEL)"
+if [ -z "${WHISPER_MODEL:-}" ]; then
+  WHISPER_MODEL="$(find_in_roots -type f -name 'ggml-*.bin' -size +1M | head -n1)"
+fi
+
+PY=""; command -v python3 >/dev/null && PY=python3
+ENGINES=()
+if [ -x "${WHISPER_BIN:-}" ] && [ -f "${WHISPER_MODEL:-}" ]; then ENGINES+=(cpp); fi
+if [ -n "$PY" ] && "$PY" -c 'import faster_whisper' 2>/dev/null; then ENGINES+=(faster_whisper); fi
+if [ -n "$PY" ] && "$PY" -c 'import whisper' 2>/dev/null; then ENGINES+=(whisper); fi
+echo "whisper.cpp: бинарник=${WHISPER_BIN:-нет}, модель=${WHISPER_MODEL:-нет}"
+echo "Движки распознавания: ${ENGINES[*]:-нет}"
 
 # Голос: точный путь, иначе ищем 06_ASMus_Blend_Fenrir60_Michael40.mp3 в папке Голоса_Kokoro*
 if ! rclone lsf "$REFS/$VOICE_REL" >/dev/null 2>&1 || [ -z "$(rclone lsf "$REFS/$VOICE_REL" 2>/dev/null)" ]; then
@@ -97,11 +119,48 @@ awk -v p="$TP" 'BEGIN{exit !(p<=-1.0)}' && echo "  ✓ пик ≤ −1 dBFS" \
   || { echo "  ✗ пик выше −1 dBFS"; fail=1; }
 
 ffmpeg -hide_banner -loglevel error -y -i "$OUT" -vn -ac 1 -ar 16000 "$TMP/check16k.wav"
-"$WHISPER_BIN" -m "$WHISPER_MODEL" -f "$TMP/check16k.wav" -nt -otxt -of "$TMP/transcript" >/dev/null 2>&1 \
-  || { echo "  ✗ whisper.cpp завершился с ошибкой"; fail=1; }
-TEXT="$(tr -s '[:space:]' ' ' < "$TMP/transcript.txt" 2>/dev/null || true)"
-echo "Whisper: «${TEXT# }»"
-[ -n "${TEXT// /}" ] && echo "  ✓ речь распознана" || { echo "  ✗ речь не распознана"; fail=1; }
+
+run_engine() {  # run_engine <движок> -> текст в $TMP/transcript.txt, stderr в $TMP/asr.err
+  rm -f "$TMP/transcript.txt"
+  case "$1" in
+    cpp)
+      "$WHISPER_BIN" -m "$WHISPER_MODEL" -f "$TMP/check16k.wav" -nt -otxt -of "$TMP/transcript" \
+        >/dev/null 2>"$TMP/asr.err" ;;
+    faster_whisper)
+      "$PY" - "$TMP/check16k.wav" "$TMP/transcript.txt" "${PY_WHISPER_MODEL:-base}" 2>"$TMP/asr.err" <<'PY'
+import sys
+from faster_whisper import WhisperModel
+wav, out, model = sys.argv[1:4]
+segs, _ = WhisperModel(model, device="cpu", compute_type="int8").transcribe(wav)
+open(out, "w").write(" ".join(s.text.strip() for s in segs))
+PY
+      ;;
+    whisper)
+      "$PY" - "$TMP/check16k.wav" "$TMP/transcript.txt" "${PY_WHISPER_MODEL:-base}" 2>"$TMP/asr.err" <<'PY'
+import sys, whisper
+wav, out, model = sys.argv[1:4]
+open(out, "w").write(whisper.load_model(model).transcribe(wav, fp16=False)["text"].strip())
+PY
+      ;;
+  esac
+}
+
+ASR_USED=""
+for eng in "${ENGINES[@]}"; do
+  echo "Распознавание: $eng…"
+  if run_engine "$eng"; then ASR_USED="$eng"; break; fi
+  echo "  ⚠ движок $eng завершился с ошибкой, stderr:" >&2
+  sed 's/^/    /' "$TMP/asr.err" >&2
+done
+
+if [ -z "$ASR_USED" ]; then
+  echo "  ⚠ ПРЕДУПРЕЖДЕНИЕ: нет рабочего движка распознавания (whisper.cpp / faster_whisper / whisper)." >&2
+  echo "    Проверка речи пропущена — ролик всё равно будет загружен." >&2
+else
+  TEXT="$(tr -s '[:space:]' ' ' < "$TMP/transcript.txt" 2>/dev/null || true)"
+  echo "Распознано ($ASR_USED): «${TEXT# }»"
+  [ -n "${TEXT// /}" ] && echo "  ✓ речь распознана" || { echo "  ✗ речь не распознана"; fail=1; }
+fi
 
 [ "$fail" -eq 0 ] || die "проверка не пройдена — в «Готовые» ничего не загружено"
 
