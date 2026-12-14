@@ -42,6 +42,9 @@ jobs:
         run: |
           mkdir -p site/ami2
           cp -R ami2-source/ami2/. site/ami2/
+          test -s site/ami2/index.html
+          test -s site/ami2/ami-enhancements.js
+          test -s site/ami2/sw.js
           touch site/.nojekyll
 
       - name: Configure GitHub Pages
