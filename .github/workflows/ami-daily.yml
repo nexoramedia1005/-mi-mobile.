@@ -26,6 +26,9 @@ jobs:
         with:
           python-version: "3.12"
 
+      - name: Validate collector syntax
+        run: python -m py_compile ami_daily.py
+
       - name: Search Avito
         env:
           AVITO_API_KEY: ${{ secrets.AVITO_API_KEY }}
