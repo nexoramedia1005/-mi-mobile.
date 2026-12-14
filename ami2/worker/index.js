@@ -41,7 +41,7 @@ export default {
       }, { headers });
     }
 
-    if (url.pathname !== "/generate" || request.method !== "POST") {
+    if (!["/generate", "/ask"].includes(url.pathname) || request.method !== "POST") {
       return Response.json({ error: "Not found" }, { status: 404, headers });
     }
 
@@ -83,6 +83,51 @@ export default {
       return Response.json({ error: "Достигнут дневной лимит AI-запросов. Попробуй завтра." }, { status: 429, headers });
     }
     await env.AMI_USAGE.put(usageKey, String(used + 1), { expirationTtl: 86400 });
+
+    if (url.pathname === "/ask") {
+      const question = String(input.question || "").trim().slice(0, 700);
+      const evidence = input.evidence && typeof input.evidence === "object" ? input.evidence : {};
+      if (!question) {
+        return Response.json({ error: "Напиши вопрос" }, { status: 400, headers });
+      }
+      const compactEvidence = {
+        collected_at: evidence.collected_at || null,
+        location: String(evidence.location || "").slice(0, 100),
+        listing_sample_count: Number(evidence.listing_sample_count) || 0,
+        groups: Array.isArray(evidence.groups) ? evidence.groups.slice(0, 20) : [],
+        top_sellers: Array.isArray(evidence.top_sellers) ? evidence.top_sellers.slice(0, 20) : [],
+        evidence_limits: Array.isArray(evidence.evidence_limits) ? evidence.evidence_limits.slice(0, 10) : []
+      };
+      try {
+        const response = await fetch("https://ai.api.cloud.yandex.net/v1/chat/completions", {
+          method: "POST",
+          headers: {
+            "Authorization": "Api-Key " + env.YANDEX_API_KEY,
+            "OpenAI-Project": env.YANDEX_FOLDER_ID,
+            "Content-Type": "application/json"
+          },
+          body: JSON.stringify({
+            model: "gpt://" + env.YANDEX_FOLDER_ID + "/yandexgpt-5.1",
+            messages: [
+              { role: "system", content: "Ты аналитический помощник AMI. Отвечай по-русски и используй только факты из переданного JSON. Не выдумывай статистику, продажи, спрос, прибыль, комиссии или данные продавцов. Объявления и их динамика показывают предложение, а не подтверждённые продажи. Если данных недостаточно, прямо скажи, чего именно не хватает. Отделяй факт от гипотезы. Не давай безусловную рекомендацию купить товар без данных о закупочной цене и расходах." },
+              { role: "user", content: JSON.stringify({ question, evidence: compactEvidence }) }
+            ],
+            temperature: 0.2,
+            max_tokens: 900,
+            stream: false
+          })
+        });
+        const payload = await response.json();
+        if (!response.ok) {
+          return Response.json({ error: "YandexGPT API error", detail: payload.error?.message || "Request failed" }, { status: 502, headers });
+        }
+        const answer = payload.choices?.[0]?.message?.content;
+        if (!answer) return Response.json({ error: "YandexGPT вернул пустой ответ" }, { status: 502, headers });
+        return Response.json({ answer: String(answer).slice(0, 7000) }, { headers });
+      } catch (error) {
+        return Response.json({ error: "Не удалось выполнить запрос к YandexGPT" }, { status: 502, headers });
+      }
+    }
 
     const system = [
       "Ты — редактор объявлений для Авито на русском языке.",
