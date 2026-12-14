@@ -114,7 +114,7 @@ $('generateAd').onclick=async()=>{
     const response=await fetch(endpoint+'/generate',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({
       name:$('adName').value,condition:$('adCondition').value,details:$('adDetails').value,
       cost:Number($('adCost').value)||0,expenses:Number($('adExpenses').value)||0,
-      target_price:Number($('adPrice').value)||0,market_sample:allListings.filter(x=>Number(x.price)>0&&($('adName').value.toLowerCase().split(/\\s+/).filter(w=>w.length>2).some(w=>(x.title||'').toLowerCase().includes(w)))).slice(0,20).map(x=>({title:x.title,price:x.price,condition:x.params||''}))
+      target_price:Number($('adPrice').value)||0,market_sample:allListings.filter(x=>Number(x.price)>0&&($('adName').value.toLowerCase().split(/\s+/).filter(w=>w.length>2).some(w=>(x.title||'').toLowerCase().includes(w)))).slice(0,20).map(x=>({title:x.title,price:x.price,condition:x.params||''}))
     })});
     const result=await response.json();
     if(!response.ok)throw new Error(result.error||('HTTP '+response.status));
@@ -171,7 +171,7 @@ function buildEvidenceSummary(){
 }
 $('askAi').onclick=async()=>{
   const question=$('aiQuestion').value.trim();
-  const endpoint=(localStorage.getItem(AI_KEY)||'').replace(/\\/$/,'');
+  const endpoint=(localStorage.getItem(AI_KEY)||'').replace(/\/$/,'');
   if(!question){alert('Напиши вопрос.');return;}
   if(!endpoint){$('aiAnswer').textContent='Сначала подключи YandexGPT Worker в разделе «Настройки».';return;}
   $('askAi').disabled=true;$('aiAnswer').textContent='AMI анализирует доступные данные…';
