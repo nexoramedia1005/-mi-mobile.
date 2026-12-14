@@ -1,0 +1,142 @@
+(() => {
+'use strict';
+const $ = id => document.getElementById(id);
+const fmt = n => new Intl.NumberFormat('ru-RU',{maximumFractionDigits:0}).format(Number(n)||0)+' ₽';
+const esc = s => String(s ?? '').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const safe = s => { try { const u=new URL(s); return ['https:','http:'].includes(u.protocol)?u.href:'#'; } catch(e){return '#';} };
+let data = {}, history = {snapshots:[]}, allListings = [];
+const AI_KEY='ami2-ai-endpoint-v1';
+const getSeller = x => x && typeof x.seller==='object' ? x.seller : {};
+async function loadExtraData(){
+  try{
+    const [a,b]=await Promise.all([
+      fetch('../data/avito-results.json',{cache:'no-store'}),
+      fetch('../data/market-history.json',{cache:'no-store'})
+    ]);
+    if(a.ok) data=await a.json();
+    if(b.ok) history=await b.json();
+  }catch(e){ console.warn('AMI extra data:',e); }
+  allListings=Array.isArray(data.listings)?data.listings:[];
+  renderNiches(); renderSellers(); updateStatus();
+}
+function median(nums){
+  const a=nums.filter(n=>Number.isFinite(Number(n))&&Number(n)>0).map(Number).sort((x,y)=>x-y);
+  if(!a.length)return null;
+  const m=Math.floor(a.length/2);
+  return a.length%2?a[m]:(a[m-1]+a[m])/2;
+}
+function renderNiches(){
+  const groups=new Map();
+  allListings.forEach(x=>{
+    const k=x.search_group||'other';
+    if(!groups.has(k))groups.set(k,{key:k,name:x.search_name||k,prices:[],count:0});
+    const g=groups.get(k);g.count++;if(Number(x.price)>0)g.prices.push(Number(x.price));
+  });
+  const snaps=Array.isArray(history.snapshots)?history.snapshots:[];
+  const first=snaps[0],last=snaps[snaps.length-1];
+  const oldCounts={},newCounts={};
+  (first?.searches||[]).forEach(x=>oldCounts[x.key]=Number(x.unique_count)||0);
+  (last?.searches||[]).forEach(x=>newCounts[x.key]=Number(x.unique_count)||0);
+  const kpis=[
+    ['Категорий в данных',groups.size],
+    ['Объявлений в выборке',allListings.length],
+    ['Дней истории',snaps.length],
+    ['Последнее обновление',data.generated_at?new Date(data.generated_at).toLocaleDateString('ru-RU'):'—']
+  ];
+  $('nicheKpis').innerHTML=kpis.map(x=>'<div class="card"><div class="metric-label">'+esc(x[0])+'</div><div class="metric">'+esc(x[1])+'</div></div>').join('');
+  const rows=[...groups.values()].map(g=>{
+    const delta=(newCounts[g.key]||0)-(oldCounts[g.key]||0);
+    const pct=oldCounts[g.key]?Math.round(delta/oldCounts[g.key]*100):null;
+    const avg=median(g.prices);
+    const label=pct===null?'Недостаточно истории':(delta>0?'Предложение выросло':delta<0?'Предложение снизилось':'Без изменения');
+    const cls=pct>0?'warning':pct<0?'positive':'muted';
+    return '<div class="panel"><div class="row between"><strong>'+esc(g.name)+'</strong><span class="tag">'+g.count+' в выборке</span></div><div class="kpi"><div><div class="metric-label">Медианная цена выборки</div><strong>'+(avg?fmt(avg):'—')+'</strong></div><div><div class="metric-label">Изменение объявлений</div><strong class="'+cls+'">'+(pct===null?'—':(pct>0?'+':'')+pct+'%')+'</strong></div><div><div class="metric-label">Сигнал</div><strong>'+label+'</strong></div></div><div class="smalltext">Сравнение количества результатов первого и последнего сохранённого сбора. Это динамика предложения, не продажи и не доказательство спроса.</div></div>';
+  }).join('');
+  $('nicheList').innerHTML=rows||'<div class="empty">Нет данных для анализа ниш. Запусти ежедневный сбор рынка.</div>';
+}
+function renderSellers(){
+  const map=new Map();
+  allListings.forEach(x=>{
+    const s=getSeller(x),url=s.profile_url;
+    if(!url)return;
+    const key=url;
+    if(!map.has(key))map.set(key,{name:s.name||'Продавец',url,type:s.type||'не указан',rating:s.rating,reviews:s.reviews_count,logo:s.logo,count:0,prices:[],groups:new Set()});
+    const v=map.get(key);v.count++;if(Number(x.price)>0)v.prices.push(Number(x.price));
+    (x.search_groups||[x.search_group]).filter(Boolean).forEach(k=>v.groups.add(k));
+  });
+  const sellers=[...map.values()].sort((a,b)=>b.count-a.count);
+  $('sellerInfo').textContent='Профилей продавцов в текущей выборке: '+sellers.length+'. Частные продавцы могут не иметь публичной ссылки на профиль.';
+  const q=($('sellerSearch').value||'').toLowerCase();
+  const shown=sellers.filter(s=>(s.name+' '+[...s.groups].join(' ')).toLowerCase().includes(q)).slice(0,60);
+  $('sellerList').innerHTML=shown.length?shown.map((s,i)=>{
+    const avg=median(s.prices);
+    return '<div class="panel"><div class="row between"><div><strong>'+(i+1)+'. '+esc(s.name)+'</strong><div class="smalltext">'+esc(s.type)+'</div></div><span class="tag">'+s.count+' объявл. в выборке</span></div><div class="kpi"><div><div class="metric-label">Рейтинг Авито</div><strong>'+(s.rating??'—')+'</strong></div><div><div class="metric-label">Отзывы</div><strong>'+(s.reviews??'—')+'</strong></div><div><div class="metric-label">Средняя цена выборки</div><strong>'+(avg?fmt(avg):'—')+'</strong></div></div><div class="smalltext">'+[...s.groups].map(esc).join(' · ')+'</div><div class="row section"><a class="btn small" target="_blank" rel="noopener" href="'+safe(s.url)+'">Профиль Авито ↗</a></div></div>';
+  }).join(''):'<div class="empty">В текущих объявлениях нет продавцов с доступными публичными профилями. AMI не будет придумывать продавцов или продажи.</div>';
+}
+function updateStatus(){
+  const t=$('dataStatus');
+  if(t&&data.generated_at)t.textContent='Данные: '+new Date(data.generated_at).toLocaleDateString('ru-RU');
+}
+$('sellerSearch').addEventListener('input',renderSellers);
+$('calcAdPrice').onclick=()=>{
+  const cost=Number($('adCost').value)||0,expenses=Number($('adExpenses').value)||0,margin=Number($('adMargin').value)||0;
+  const group=allListings.filter(x=>Number(x.price)>0&&(
+    ($('adName').value||'').toLowerCase().split(/\s+/).filter(w=>w.length>2).some(w=>(x.title||'').toLowerCase().includes(w))
+  ));
+  const marketMedian=median(group.map(x=>x.price));
+  const price=Math.ceil(cost+expenses+margin);
+  $('adPrice').value=marketMedian?Math.max(price,Math.round(marketMedian)):price;
+  $('aiStatus').textContent=marketMedian?'Учтена медиана '+group.length+' похожих объявлений. Проверь совпадение модели и состояния.':'Похожих объявлений не найдено. Указана минимальная цена для целевой прибыли без комиссии Авито.';
+};
+$('adPhotos').addEventListener('change',()=>{
+  const files=[...$('adPhotos').files].slice(0,8);
+  $('adPhotoPreview').innerHTML=files.map(f=>'<img alt="Собственная фотография товара" src="'+URL.createObjectURL(f)+'">').join('');
+});
+function localDraft(){
+  const name=$('adName').value.trim(),condition=$('adCondition').value,details=$('adDetails').value.trim();
+  const price=Number($('adPrice').value)||0;
+  if(!name){alert('Укажи название товара.');return false;}
+  $('adTitle').value=(name+' — '+condition).slice(0,50);
+  $('adDescription').value='Продаю '+name+'.\n\nСостояние: '+condition+'.\n'+(details?details+'\n':'')+'\nЦена: '+fmt(price)+'.\n\nПишите в сообщениях Авито — отвечу на вопросы.';
+  $('adKeywords').value=[name,condition,'купить', 'Москва'].join(', ');
+  return true;
+}
+$('generateAd').onclick=async()=>{
+  if(!$('adName').value.trim()){alert('Укажи название товара.');return;}
+  if(!$('adPrice').value)$('calcAdPrice').click();
+  const endpoint=(localStorage.getItem(AI_KEY)||'').replace(/\/$/,'');
+  if(!endpoint){localDraft();$('aiStatus').textContent='Подготовлен локальный черновик. Чтобы использовать YandexGPT, укажи адрес AI-сервера в разделе «Настройки».';return;}
+  $('aiStatus').textContent='YandexGPT готовит объявление…';
+  try{
+    const response=await fetch(endpoint+'/generate',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({
+      name:$('adName').value,condition:$('adCondition').value,details:$('adDetails').value,
+      cost:Number($('adCost').value)||0,expenses:Number($('adExpenses').value)||0,
+      target_price:Number($('adPrice').value)||0,market_sample:allListings.filter(x=>Number(x.price)>0).slice(0,30).map(x=>({title:x.title,price:x.price,condition:x.params||''}))
+    })});
+    const result=await response.json();
+    if(!response.ok)throw new Error(result.error||('HTTP '+response.status));
+    $('adTitle').value=result.title||'';
+    $('adDescription').value=result.description||'';
+    $('adKeywords').value=Array.isArray(result.keywords)?result.keywords.join(', '):(result.keywords||'');
+    $('aiStatus').textContent='Объявление создано YandexGPT. Проверь факты, цену и характеристики перед публикацией.';
+  }catch(e){localDraft();$('aiStatus').textContent='AI-сервис недоступен: '+e.message+'. Сформирован резервный локальный черновик.';}
+};
+$('copyAd').onclick=async()=>{
+  const text='Заголовок: '+$('adTitle').value+'\n\nОписание:\n'+$('adDescription').value+'\n\nКлючевые слова: '+$('adKeywords').value;
+  try{await navigator.clipboard.writeText(text);$('aiStatus').textContent='Текст объявления скопирован.';}
+  catch(e){$('adDescription').focus();$('adDescription').select();document.execCommand('copy');$('aiStatus').textContent='Текст подготовлен для копирования.';}
+};
+$('saveAiEndpoint').onclick=()=>{
+  const v=$('aiEndpoint').value.trim();
+  if(v&&!/^https:\/\//i.test(v)){alert('Нужен адрес HTTPS.');return;}
+  localStorage.setItem(AI_KEY,v);$('aiStatus').textContent='Адрес AI-сервера сохранён на этом устройстве.';
+};
+$('aiEndpoint').value=localStorage.getItem(AI_KEY)||'';
+$('testAi').onclick=async()=>{
+  const endpoint=(localStorage.getItem(AI_KEY)||'').replace(/\/$/,'');
+  if(!endpoint){alert('Сначала укажи адрес AI-сервера.');return;}
+  try{const r=await fetch(endpoint+'/health');const j=await r.json();alert(r.ok?'Сервер доступен: '+(j.status||'OK'):'Ошибка: '+(j.error||r.status));}
+  catch(e){alert('Не удалось подключиться: '+e.message);}
+};
+loadExtraData();
+})();
