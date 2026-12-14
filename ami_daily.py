@@ -18,7 +18,8 @@ if not API_KEY:
     sys.exit(1)
 
 SEARCHES = [
-    {"key": "iphone", "name": "iPhone", "q": "iphone",
+    # Пустой q + категория telefony возвращает смартфоны всех брендов.
+    {"key": "smartphones", "name": "Все смартфоны", "q": "",
      "category": "telefony"},
     {"key": "laptops", "name": "Ноутбуки", "q": "ноутбук",
      "category": "noutbuki"},
@@ -110,12 +111,33 @@ def clean_listing(item, search):
     if not listing_id and not url:
         return None
 
+    seller = item.get("seller")
+    if not isinstance(seller, dict):
+        seller = {}
+
+    reviews_text = str(seller.get("reviews_text") or "")
+    reviews_digits = "".join(ch for ch in reviews_text if ch.isdigit())
+    reviews_count = int(reviews_digits) if reviews_digits else None
+
+    location = item.get("location")
+    if not isinstance(location, str):
+        location = item.get("address") if isinstance(item.get("address"), str) else None
+
     return {
         "id": str(listing_id or url),
         "title": str(title)[:300],
         "price": price,
         "url": url if isinstance(url, str) else "",
         "published": item.get("published"),
+        "location": location,
+        "seller": {
+            "name": seller.get("name"),
+            "type": seller.get("type"),
+            "profile_url": seller.get("profile_url"),
+            "rating": seller.get("rating"),
+            "reviews_count": reviews_count,
+            "badges": seller.get("badges") if isinstance(seller.get("badges"), list) else []
+        },
         "search_group": search["key"],
         "search_name": search["name"]
     }
@@ -156,13 +178,14 @@ def main():
         )
 
         params = {
-            "q": search["q"],
             "location": "moskva",
             "category": search["category"],
             "radius_km": "100",
             "sort": "newest",
             "page": "1"
         }
+        if search.get("q"):
+            params["q"] = search["q"]
 
         payload = api_request(params)
         listings = payload.get("listings")
@@ -216,6 +239,46 @@ def main():
 
     listings_for_history = list(all_listings.values())
 
+    # Aggregate sellers from the listings already fetched; no extra API calls.
+    seller_map = {}
+    for listing in listings_for_history:
+        seller = listing.get("seller") or {}
+        profile_url = seller.get("profile_url")
+        if not profile_url:
+            continue
+        entry = seller_map.setdefault(profile_url, {
+            "name": seller.get("name"),
+            "type": seller.get("type"),
+            "profile_url": profile_url,
+            "rating": seller.get("rating"),
+            "reviews_count": seller.get("reviews_count"),
+            "sample_listings_count": 0,
+            "sample_price_sum": 0,
+            "sample_prices": [],
+            "search_groups": []
+        })
+        entry["sample_listings_count"] += 1
+        entry["sample_price_sum"] += int(listing.get("price") or 0)
+        entry["sample_prices"].append(int(listing.get("price") or 0))
+        for group in listing.get("search_groups", []):
+            if group not in entry["search_groups"]:
+                entry["search_groups"].append(group)
+
+    sellers = []
+    for seller in seller_map.values():
+        prices = seller.pop("sample_prices")
+        seller["sample_average_price"] = round(
+            seller.pop("sample_price_sum") / max(1, len(prices))
+        )
+        seller["sample_min_price"] = min(prices) if prices else None
+        seller["sample_max_price"] = max(prices) if prices else None
+        sellers.append(seller)
+
+    sellers.sort(
+        key=lambda x: (x["sample_listings_count"], x.get("rating") or 0),
+        reverse=True
+    )
+
     public_result = {
         "generated_at": generated_at,
         "source": "API.SH Avito Search",
@@ -226,6 +289,8 @@ def main():
             for x in search_results
         ),
         "count_returned": len(all_listings),
+        "seller_count_in_sample": len(sellers),
+        "sellers": sellers,
         "listings": listings_for_history
     }
 
@@ -247,6 +312,8 @@ def main():
         "generated_at": generated_at,
         "searches": search_results,
         "count_listings": len(listings_for_history),
+        "seller_count_in_sample": len(sellers),
+        "sellers": sellers,
         "listings": listings_for_history
     }
 
@@ -276,6 +343,8 @@ def main():
         "generated_at": generated_at,
         "searches": search_results,
         "count_unique": len(all_listings),
+        "seller_count_in_sample": len(sellers),
+        "sellers": sellers,
         "listings": listings_for_history
     }
 
@@ -289,6 +358,7 @@ def main():
 
     print("\nAMI SEARCH COMPLETED")
     print(f"Unique listings: {len(all_listings)}")
+    print(f"Seller profiles in sample: {len(sellers)}")
     print(f"Searches: {len(SEARCHES)}")
     print(f"History days: {len(history['snapshots'])}")
     print(
