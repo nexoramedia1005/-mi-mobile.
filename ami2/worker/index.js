@@ -70,7 +70,7 @@ export default {
         }))
       : [];
 
-    if (!name || name.length < 2) {
+    if (url.pathname === "/generate" && (!name || name.length < 2)) {
       return Response.json({ error: "Укажи название товара" }, { status: 400, headers });
     }
 
