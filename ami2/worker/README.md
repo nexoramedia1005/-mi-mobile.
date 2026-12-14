@@ -23,7 +23,7 @@ This Worker keeps the Yandex API key off GitHub Pages and the browser.
 
 Create a service-account API key with text-generation permissions and copy the folder ID. The key is stored as a Cloudflare secret. Do not send it in chat and do not paste it into the AMI settings.
 
-Model: YandexGPT Pro 5.1. Requests are billed by tokens according to the current Yandex AI Studio price list. The Worker limits combined generation and assistant questions to 10 requests per IP per UTC day. This is a basic usage guard, not an account-wide spending guarantee.
+Model: YandexGPT Pro 5.1. Requests are billed by tokens according to the current Yandex AI Studio price list. The Worker limits combined generation and assistant questions to 10 requests per IP and 20 requests globally per UTC day. This is a basic usage guard, not an account-wide spending guarantee.
 
 The Worker exposes:
 - `POST /generate` — create a listing title, description and keywords.
