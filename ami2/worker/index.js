@@ -78,11 +78,18 @@ export default {
     const day = new Date().toISOString().slice(0, 10);
     const usageKey = "daily:" + day + ":" + ip;
     const used = Number(await env.AMI_USAGE.get(usageKey) || 0);
-    const limit = 10;
-    if (used >= limit) {
-      return Response.json({ error: "Достигнут дневной лимит AI-запросов. Попробуй завтра." }, { status: 429, headers });
+    const globalKey = "daily-global:" + day;
+    const globalUsed = Number(await env.AMI_USAGE.get(globalKey) || 0);
+    if (used >= 10) {
+      return Response.json({ error: "Достигнут дневной лимит AI-запросов с этого IP. Попробуй завтра." }, { status: 429, headers });
     }
-    await env.AMI_USAGE.put(usageKey, String(used + 1), { expirationTtl: 86400 });
+    if (globalUsed >= 20) {
+      return Response.json({ error: "Достигнут общий дневной лимит AMI AI. Попробуй завтра." }, { status: 429, headers });
+    }
+    await Promise.all([
+      env.AMI_USAGE.put(usageKey, String(used + 1), { expirationTtl: 86400 }),
+      env.AMI_USAGE.put(globalKey, String(globalUsed + 1), { expirationTtl: 86400 })
+    ]);
 
     if (url.pathname === "/ask") {
       const question = String(input.question || "").trim().slice(0, 700);
