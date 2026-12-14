@@ -114,7 +114,7 @@ $('generateAd').onclick=async()=>{
     const response=await fetch(endpoint+'/generate',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({
       name:$('adName').value,condition:$('adCondition').value,details:$('adDetails').value,
       cost:Number($('adCost').value)||0,expenses:Number($('adExpenses').value)||0,
-      target_price:Number($('adPrice').value)||0,market_sample:allListings.filter(x=>Number(x.price)>0).slice(0,30).map(x=>({title:x.title,price:x.price,condition:x.params||''}))
+      target_price:Number($('adPrice').value)||0,market_sample:allListings.filter(x=>Number(x.price)>0&&($('adName').value.toLowerCase().split(/\\s+/).filter(w=>w.length>2).some(w=>(x.title||'').toLowerCase().includes(w)))).slice(0,20).map(x=>({title:x.title,price:x.price,condition:x.params||''}))
     })});
     const result=await response.json();
     if(!response.ok)throw new Error(result.error||('HTTP '+response.status));
@@ -140,6 +140,48 @@ $('testAi').onclick=async()=>{
   if(!endpoint){alert('Сначала укажи адрес AI-сервера.');return;}
   try{const r=await fetch(endpoint+'/health');const j=await r.json();alert(r.ok?'Сервер доступен: '+(j.status||'OK'):'Ошибка: '+(j.error||r.status));}
   catch(e){alert('Не удалось подключиться: '+e.message);}
+};
+function buildEvidenceSummary(){
+  const groups=new Map();
+  allListings.forEach(x=>{
+    const k=x.search_group||'other';
+    if(!groups.has(k))groups.set(k,{name:x.search_name||k,count:0,prices:[]});
+    const g=groups.get(k);g.count++;if(Number(x.price)>0)g.prices.push(Number(x.price));
+  });
+  const snapshots=Array.isArray(history.snapshots)?history.snapshots:[];
+  const first=snapshots[0],last=snapshots[snapshots.length-1];
+  return {
+    collected_at:data.generated_at||null,
+    location:data.location||'Москва, радиус 100 км',
+    listing_sample_count:allListings.length,
+    groups:[...groups.entries()].map(([key,g])=>({
+      key,name:g.name,sample_count:g.count,median_price:median(g.prices),
+      first_snapshot_count:(first?.searches||[]).find(x=>x.key===key)?.unique_count??null,
+      latest_snapshot_count:(last?.searches||[]).find(x=>x.key===key)?.unique_count??null
+    })),
+    top_sellers:[...new Map(allListings.filter(x=>getSeller(x).profile_url).map(x=>{
+      const s=getSeller(x);return [s.profile_url,{name:s.name||'Продавец',profile_url:s.profile_url,rating:s.rating,reviews_count:s.reviews_count}];
+    })).values()].slice(0,20),
+    evidence_limits:[
+      'Количество объявлений не равно количеству продаж.',
+      'Динамика числа объявлений отражает предложение, а не доказанный спрос.',
+      'Выборка неполная и ограничена поисками API.SH.'
+    ]
+  };
+}
+$('askAi').onclick=async()=>{
+  const question=$('aiQuestion').value.trim();
+  const endpoint=(localStorage.getItem(AI_KEY)||'').replace(/\\/$/,'');
+  if(!question){alert('Напиши вопрос.');return;}
+  if(!endpoint){$('aiAnswer').textContent='Сначала подключи YandexGPT Worker в разделе «Настройки».';return;}
+  $('askAi').disabled=true;$('aiAnswer').textContent='AMI анализирует доступные данные…';
+  try{
+    const r=await fetch(endpoint+'/ask',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({question,evidence:buildEvidenceSummary()})});
+    const j=await r.json();
+    if(!r.ok)throw new Error(j.error||('HTTP '+r.status));
+    $('aiAnswer').textContent=j.answer||'Ответ не получен.';
+  }catch(e){$('aiAnswer').textContent='AI-сервис недоступен: '+e.message;}
+  finally{$('askAi').disabled=false;}
 };
 loadExtraData();
 })();
