@@ -138,7 +138,7 @@ $('aiEndpoint').value=localStorage.getItem(AI_KEY)||'';
 $('testAi').onclick=async()=>{
   const endpoint=(localStorage.getItem(AI_KEY)||'').replace(/\/$/,'');
   if(!endpoint){alert('Сначала укажи адрес AI-сервера.');return;}
-  try{const r=await fetch(endpoint+'/health');const j=await r.json();alert(r.ok?'Сервер доступен: '+(j.status||'OK'):'Ошибка: '+(j.error||r.status));}
+  try{const r=await fetch(endpoint+'/health');const j=await r.json();alert(!r.ok?'Ошибка: '+(j.error||r.status):(j.configured?'Сервер доступен и настроен.':'Worker доступен, но не хватает Yandex secrets или KV namespace.'));}
   catch(e){alert('Не удалось подключиться: '+e.message);}
 };
 function buildEvidenceSummary(){
