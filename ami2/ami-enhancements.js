@@ -83,12 +83,12 @@ function updateStatus(){
 }
 $('sellerSearch').addEventListener('input',renderSellers);
 $('calcAdPrice').onclick=()=>{
-  const cost=Number($('adCost').value)||0,expenses=Number($('adExpenses').value)||0,margin=Number($('adMargin').value)||0;
+  const cost=Number($('adCost').value)||0,expenses=Number($('adExpenses').value)||0,fees=Number($('adFees').value)||0,margin=Number($('adMargin').value)||0;
   const group=allListings.filter(x=>Number(x.price)>0&&(
     ($('adName').value||'').toLowerCase().split(/\s+/).filter(w=>w.length>2).some(w=>(x.title||'').toLowerCase().includes(w))
   ));
   const marketMedian=median(group.map(x=>x.price));
-  const floor=Math.ceil(cost+expenses+margin);
+  const floor=Math.ceil(cost+expenses+fees+margin);
   const recommended=marketMedian?Math.max(floor,Math.round(marketMedian)):floor;
   $('adPrice').value=recommended;
   $('aiStatus').textContent=marketMedian
@@ -117,7 +117,7 @@ $('generateAd').onclick=async()=>{
   try{
     const response=await fetch(endpoint+'/generate',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({
       name:$('adName').value,condition:$('adCondition').value,details:$('adDetails').value,
-      cost:Number($('adCost').value)||0,expenses:Number($('adExpenses').value)||0,
+      cost:Number($('adCost').value)||0,expenses:(Number($('adExpenses').value)||0)+(Number($('adFees').value)||0),
       target_price:Number($('adPrice').value)||0,market_sample:allListings.filter(x=>Number(x.price)>0&&($('adName').value.toLowerCase().split(/\s+/).filter(w=>w.length>2).some(w=>(x.title||'').toLowerCase().includes(w)))).slice(0,20).map(x=>({title:x.title,price:x.price,condition:x.params||''}))
     })});
     const result=await response.json();
