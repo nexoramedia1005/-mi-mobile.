@@ -350,8 +350,7 @@ def main():
         "credits_used": daily_credits,
         "count_listings": len(listings_for_history),
         "seller_count_in_sample": len(sellers),
-        "sellers": sellers,
-        "listings": listings_for_history
+        "sellers": sellers
     }
 
     snapshots = [
