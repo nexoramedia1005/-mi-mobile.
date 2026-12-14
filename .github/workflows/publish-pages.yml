@@ -4,6 +4,7 @@ on:
   push:
     branches:
       - main
+      - ami2-development
   schedule:
     - cron: "30 6 * * *"
   workflow_dispatch:
