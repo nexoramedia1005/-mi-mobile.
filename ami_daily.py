@@ -40,7 +40,7 @@ ROTATING_NICHES = [
     {"key": "chargers", "name": "Зарядные устройства", "q": "зарядное устройство", "category": "bytovaya_elektronika"},
     {"key": "fitness_bands", "name": "Фитнес-браслеты", "q": "фитнес браслет", "category": "bytovaya_elektronika"},
     {"key": "gaming_accessories", "name": "Игровые аксессуары", "q": "игровая мышь клавиатура", "category": "bytovaya_elektronika"},
-    {"key": "car_gadgets", "name": "Автогаджеты", "q": "автодержатель зарядка", "category": "avtomobili"},
+    {"key": "car_gadgets", "name": "Автогаджеты", "q": "автодержатель зарядка", "category": "bytovaya_elektronika"},
     {"key": "small_appliances", "name": "Мелкая бытовая техника", "q": "мелкая бытовая техника", "category": "bytovaya_elektronika"},
     {"key": "glasses", "name": "Очки", "q": "очки солнцезащитные", "category": "odezhda_obuv_aksessuary"}
 ]
@@ -263,6 +263,13 @@ def main():
         if number < len(daily_searches):
             time.sleep(3)
 
+    daily_credits = sum(int(x.get("credits_used") or 0) for x in search_results)
+    if daily_credits > 30:
+        raise RuntimeError(
+            f"Daily credit guard exceeded: {daily_credits} > 30. "
+            "Results were not saved to avoid unexpected API spending."
+        )
+
     listings_for_history = list(all_listings.values())
 
     # Aggregate sellers from the listings already fetched; no extra API calls.
@@ -389,6 +396,7 @@ def main():
     print(f"Unique listings: {len(all_listings)}")
     print(f"Seller profiles in sample: {len(sellers)}")
     print(f"Searches: {len(daily_searches)}")
+    print(f"Credits used today: {daily_credits}/30")
     print(f"Discovery niche: {daily_discovery['name']}")
     print(f"History days: {len(history['snapshots'])}")
     print(
