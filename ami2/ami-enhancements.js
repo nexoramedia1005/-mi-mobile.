@@ -33,10 +33,11 @@ function renderNiches(){
     const g=groups.get(k);g.count++;if(Number(x.price)>0)g.prices.push(Number(x.price));
   });
   const snaps=Array.isArray(history.snapshots)?history.snapshots:[];
-  const first=snaps[0],last=snaps[snaps.length-1];
-  const oldCounts={},newCounts={};
-  (first?.searches||[]).forEach(x=>oldCounts[x.key]=Number(x.unique_count)||0);
-  (last?.searches||[]).forEach(x=>newCounts[x.key]=Number(x.unique_count)||0);
+  const trendByKey=new Map();
+  snaps.forEach(snapshot=>(snapshot.searches||[]).forEach(item=>{
+    if(!trendByKey.has(item.key))trendByKey.set(item.key,[]);
+    trendByKey.get(item.key).push({count:Number(item.unique_count)||0,date:snapshot.date});
+  }));
   const kpis=[
     ['Категорий в данных',groups.size],
     ['Объявлений в выборке',allListings.length],
@@ -45,12 +46,15 @@ function renderNiches(){
   ];
   $('nicheKpis').innerHTML=kpis.map(x=>'<div class="card"><div class="metric-label">'+esc(x[0])+'</div><div class="metric">'+esc(x[1])+'</div></div>').join('');
   const rows=[...groups.values()].map(g=>{
-    const delta=(newCounts[g.key]||0)-(oldCounts[g.key]||0);
-    const pct=oldCounts[g.key]?Math.round(delta/oldCounts[g.key]*100):null;
+    const trend=trendByKey.get(g.key)||[];
+    const oldCount=trend.length>1?trend[0].count:null;
+    const newCount=trend.length>1?trend[trend.length-1].count:null;
+    const delta=oldCount===null?0:newCount-oldCount;
+    const pct=oldCount>0?Math.round(delta/oldCount*100):null;
     const avg=median(g.prices);
     const label=pct===null?'Недостаточно истории':(delta>0?'Предложение выросло':delta<0?'Предложение снизилось':'Без изменения');
     const cls=pct>0?'warning':pct<0?'positive':'muted';
-    return '<div class="panel"><div class="row between"><strong>'+esc(g.name)+'</strong><span class="tag">'+g.count+' в выборке</span></div><div class="kpi"><div><div class="metric-label">Медианная цена выборки</div><strong>'+(avg?fmt(avg):'—')+'</strong></div><div><div class="metric-label">Изменение объявлений</div><strong class="'+cls+'">'+(pct===null?'—':(pct>0?'+':'')+pct+'%')+'</strong></div><div><div class="metric-label">Сигнал</div><strong>'+label+'</strong></div></div><div class="smalltext">Сравнение количества результатов первого и последнего сохранённого сбора. Это динамика предложения, не продажи и не доказательство спроса.</div></div>';
+    return '<div class="panel"><div class="row between"><strong>'+esc(g.name)+'</strong><span class="tag">'+g.count+' в выборке</span></div><div class="kpi"><div><div class="metric-label">Медианная цена выборки</div><strong>'+(avg?fmt(avg):'—')+'</strong></div><div><div class="metric-label">Изменение объявлений</div><strong class="'+cls+'">'+(pct===null?'—':(pct>0?'+':'')+pct+'%')+'</strong></div><div><div class="metric-label">Сигнал</div><strong>'+label+'</strong></div></div><div class="smalltext">Сравнение первого и последнего сохранённого сбора именно этой категории (${trendByKey.get(g.key)?.length||0} наблюдений). Это динамика предложения, не продажи и не доказательство спроса.</div></div>';
   }).join('');
   $('nicheList').innerHTML=rows||'<div class="empty">Нет данных для анализа ниш. Запусти ежедневный сбор рынка.</div>';
 }
