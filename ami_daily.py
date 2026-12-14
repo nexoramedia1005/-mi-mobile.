@@ -32,6 +32,19 @@ SEARCHES = [
      "category": "bytovaya_elektronika"}
 ]
 
+ROTATING_NICHES = [
+    {"key": "headphones", "name": "Наушники", "q": "наушники", "category": "bytovaya_elektronika"},
+    {"key": "smartwatches", "name": "Умные часы", "q": "умные часы", "category": "bytovaya_elektronika"},
+    {"key": "powerbanks", "name": "Power Bank", "q": "power bank", "category": "bytovaya_elektronika"},
+    {"key": "speakers", "name": "Bluetooth-колонки", "q": "bluetooth колонка", "category": "bytovaya_elektronika"},
+    {"key": "chargers", "name": "Зарядные устройства", "q": "зарядное устройство", "category": "bytovaya_elektronika"},
+    {"key": "fitness_bands", "name": "Фитнес-браслеты", "q": "фитнес браслет", "category": "bytovaya_elektronika"},
+    {"key": "gaming_accessories", "name": "Игровые аксессуары", "q": "игровая мышь клавиатура", "category": "bytovaya_elektronika"},
+    {"key": "car_gadgets", "name": "Автогаджеты", "q": "автодержатель зарядка", "category": "avtomobili"},
+    {"key": "small_appliances", "name": "Мелкая бытовая техника", "q": "мелкая бытовая техника", "category": "bytovaya_elektronika"},
+    {"key": "glasses", "name": "Очки", "q": "очки солнцезащитные", "category": "odezhda_obuv_aksessuary"}
+]
+
 
 def api_request(params):
     url = API_URL + "?" + urlencode(params)
@@ -129,13 +142,21 @@ def clean_listing(item, search):
         "price": price,
         "url": url if isinstance(url, str) else "",
         "published": item.get("published"),
+        "description": str(item.get("description") or "")[:1200],
+        "params": str(item.get("params") or "")[:500],
+        "category": item.get("category"),
         "location": location,
+        "address": item.get("address"),
+        "images": item.get("images") if isinstance(item.get("images"), list) else [],
+        "images_count": item.get("images_count"),
+        "badges": item.get("badges") if isinstance(item.get("badges"), list) else [],
         "seller": {
             "name": seller.get("name"),
             "type": seller.get("type"),
             "profile_url": seller.get("profile_url"),
             "rating": seller.get("rating"),
             "reviews_count": reviews_count,
+            "logo": seller.get("logo"),
             "badges": seller.get("badges") if isinstance(seller.get("badges"), list) else []
         },
         "search_group": search["key"],
@@ -171,7 +192,12 @@ def main():
     all_listings = {}
     search_results = []
 
-    for number, search in enumerate(SEARCHES, start=1):
+    # Rotate one discovery niche per day to stay inside the free monthly allowance.
+    rotation_index = (datetime.now(ZoneInfo("Europe/Moscow")).date().toordinal() - 1) % len(ROTATING_NICHES)
+    daily_discovery = ROTATING_NICHES[rotation_index]
+    daily_searches = SEARCHES + [daily_discovery]
+
+    for number, search in enumerate(daily_searches, start=1):
         print(
             f"\nSEARCH {number}/{len(SEARCHES)}: "
             f"{search['name']}"
@@ -234,7 +260,7 @@ def main():
             f"credits: {payload.get('credits_used')}"
         )
 
-        if number < len(SEARCHES):
+        if number < len(daily_searches):
             time.sleep(3)
 
     listings_for_history = list(all_listings.values())
@@ -284,6 +310,7 @@ def main():
         "source": "API.SH Avito Search",
         "location": "Москва, радиус 100 км",
         "searches": search_results,
+        "discovery_niche": daily_discovery["key"],
         "total_found": sum(
             int(x.get("total_found") or 0)
             for x in search_results
@@ -311,6 +338,7 @@ def main():
         "date": today,
         "generated_at": generated_at,
         "searches": search_results,
+        "discovery_niche": daily_discovery["key"],
         "count_listings": len(listings_for_history),
         "seller_count_in_sample": len(sellers),
         "sellers": sellers,
@@ -342,6 +370,7 @@ def main():
     archive = {
         "generated_at": generated_at,
         "searches": search_results,
+        "discovery_niche": daily_discovery["key"],
         "count_unique": len(all_listings),
         "seller_count_in_sample": len(sellers),
         "sellers": sellers,
@@ -359,7 +388,8 @@ def main():
     print("\nAMI SEARCH COMPLETED")
     print(f"Unique listings: {len(all_listings)}")
     print(f"Seller profiles in sample: {len(sellers)}")
-    print(f"Searches: {len(SEARCHES)}")
+    print(f"Searches: {len(daily_searches)}")
+    print(f"Discovery niche: {daily_discovery['name']}")
     print(f"History days: {len(history['snapshots'])}")
     print(
         "History listings saved: "
