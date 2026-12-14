@@ -199,7 +199,7 @@ def main():
 
     for number, search in enumerate(daily_searches, start=1):
         print(
-            f"\nSEARCH {number}/{len(SEARCHES)}: "
+            f"\nSEARCH {number}/{len(daily_searches)}: "
             f"{search['name']}"
         )
 
@@ -318,6 +318,7 @@ def main():
         "location": "Москва, радиус 100 км",
         "searches": search_results,
         "discovery_niche": daily_discovery["key"],
+        "credits_used": daily_credits,
         "total_found": sum(
             int(x.get("total_found") or 0)
             for x in search_results
@@ -346,6 +347,7 @@ def main():
         "generated_at": generated_at,
         "searches": search_results,
         "discovery_niche": daily_discovery["key"],
+        "credits_used": daily_credits,
         "count_listings": len(listings_for_history),
         "seller_count_in_sample": len(sellers),
         "sellers": sellers,
@@ -378,6 +380,7 @@ def main():
         "generated_at": generated_at,
         "searches": search_results,
         "discovery_niche": daily_discovery["key"],
+        "credits_used": daily_credits,
         "count_unique": len(all_listings),
         "seller_count_in_sample": len(sellers),
         "sellers": sellers,
