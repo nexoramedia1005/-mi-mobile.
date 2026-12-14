@@ -84,9 +84,12 @@ $('calcAdPrice').onclick=()=>{
     ($('adName').value||'').toLowerCase().split(/\s+/).filter(w=>w.length>2).some(w=>(x.title||'').toLowerCase().includes(w))
   ));
   const marketMedian=median(group.map(x=>x.price));
-  const price=Math.ceil(cost+expenses+margin);
-  $('adPrice').value=marketMedian?Math.max(price,Math.round(marketMedian)):price;
-  $('aiStatus').textContent=marketMedian?'Учтена медиана '+group.length+' похожих объявлений. Проверь совпадение модели и состояния.':'Похожих объявлений не найдено. Указана минимальная цена для целевой прибыли без комиссии Авито.';
+  const floor=Math.ceil(cost+expenses+margin);
+  const recommended=marketMedian?Math.max(floor,Math.round(marketMedian)):floor;
+  $('adPrice').value=recommended;
+  $('aiStatus').textContent=marketMedian
+    ? 'Сопоставлено объявлений: '+group.length+'. Медиана выборки '+fmt(marketMedian)+'. Минимум для целевой прибыли '+fmt(floor)+'. Рекомендация не ниже себестоимости; если рынок дешевле, проверь закупочную цену.'
+    : 'Похожих объявлений не найдено. Показан минимум для целевой прибыли без комиссии Авито.';
 };
 $('adPhotos').addEventListener('change',()=>{
   const files=[...$('adPhotos').files].slice(0,8);
